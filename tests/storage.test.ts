@@ -36,6 +36,12 @@ test('borrar la partida', () => {
 
 test('ajustes: tutorial visto', () => {
   expect(loadSettings().tutorialDone).toBe(false);
-  saveSettings({ tutorialDone: true });
+  saveSettings({ tutorialDone: true, sound: true });
   expect(loadSettings().tutorialDone).toBe(true);
+});
+
+test('ajustes: el sonido está activado salvo que se silencie', () => {
+  expect(loadSettings().sound).toBe(true);
+  saveSettings({ tutorialDone: false, sound: false });
+  expect(loadSettings().sound).toBe(false);
 });

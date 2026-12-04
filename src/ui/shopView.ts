@@ -5,6 +5,7 @@ import { glyphSvg } from './art';
 import { escapeText, openSheet } from './dom';
 import { miniHud } from './hud';
 import { relicCard } from './relicCard';
+import { sfx } from './sonido';
 
 export function mountShopView(root: HTMLElement, run: RunState, onChange: () => void, onLeave: () => void): void {
   const shop = run.shop!;
@@ -38,7 +39,7 @@ export function mountShopView(root: HTMLElement, run: RunState, onChange: () => 
     if (!b || b.disabled) return;
     const i = Number(b.dataset.comprar);
     if (run.relics.length < SLOTS) {
-      if (buyRelic(run, i)) onChange();
+      if (buyRelic(run, i)) { sfx.monedas(); onChange(); }
       return;
     }
     const id = shop.offers[i];
@@ -48,7 +49,7 @@ export function mountShopView(root: HTMLElement, run: RunState, onChange: () => 
       const t = ev.target as HTMLElement;
       if (t.closest('[data-cerrar]')) { sheet.close(); return; }
       const o = t.closest<HTMLElement>('[data-k]');
-      if (o && buyRelic(run, i, Number(o.dataset.k))) { sheet.close(); onChange(); }
+      if (o && buyRelic(run, i, Number(o.dataset.k))) { sfx.monedas(); sheet.close(); onChange(); }
     });
   });
 
@@ -61,11 +62,11 @@ export function mountShopView(root: HTMLElement, run: RunState, onChange: () => 
     sheet.el.addEventListener('click', (ev) => {
       const t = ev.target as HTMLElement;
       if (t.closest('[data-cerrar]')) sheet.close();
-      if (t.closest('[data-vender]')) { sellRelic(run, k); sheet.close(); onChange(); }
+      if (t.closest('[data-vender]')) { sellRelic(run, k); sfx.monedas(); sheet.close(); onChange(); }
     });
   });
 
   root.querySelector('[data-accion="renovar"]')!.addEventListener('click', () => { if (reroll(run)) onChange(); });
-  root.querySelector('[data-accion="reparar"]')!.addEventListener('click', () => { if (repair(run)) onChange(); });
+  root.querySelector('[data-accion="reparar"]')!.addEventListener('click', () => { if (repair(run)) { sfx.monedas(); onChange(); } });
   root.querySelector('[data-accion="seguir"]')!.addEventListener('click', () => { leaveShop(run); onLeave(); });
 }

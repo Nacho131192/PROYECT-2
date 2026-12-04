@@ -2,7 +2,9 @@ import { closingKinds, isComplete, type BoardMods, type BoardState, type PlaceOu
 import { peersOf, type GroupKind } from '../core/layout';
 import type { Ingredient } from '../core/types';
 import { INGREDIENT_NAMES } from '../core/types';
-import { flaskSvg, glyphSvg, ingredientSvg, type GlyphName } from './art';
+import { flaskSvg, glyphSvg, ingredientSvg, INGREDIENT_GLOW, type GlyphName } from './art';
+import { createSparks } from './chispas';
+import { sfx, vibrate } from './sonido';
 import { countTo, escapeText, flash, fmt, reducedMotion } from './dom';
 
 export interface SlotInfo {
@@ -131,7 +133,14 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     Array.from({ length: size / step }, () => `repeat(${step},minmax(0,1fr))`).join(` ${SEP} `);
   grid.style.gridTemplateColumns = tracks(n, regionCols);
   grid.style.gridTemplateRows = tracks(n, regionRows);
-  decorateFrame(q<HTMLElement>('.tablero-marco'));
+  const frame = q<HTMLElement>('.tablero-marco');
+  decorateFrame(frame);
+  const sparks = createSparks(frame);
+  /** Centro de una casilla en píxeles del marco. */
+  const centerOf = (i: number): [number, number] => {
+    const a = cells[i].getBoundingClientRect(), b = frame.getBoundingClientRect();
+    return [a.left - b.left + a.width / 2, a.top - b.top + a.height / 2];
+  };
 
   // Casillas
   const cells: HTMLElement[] = [];
@@ -301,6 +310,8 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     if (out.kind === 'ignorada') return;
     if (out.kind === 'error') {
       flash(cells[cell], 'sacudida', 520);
+      sfx.error();
+      vibrate(45);
       ctx.onError?.();
       update();
       return;
@@ -314,9 +325,24 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     if (cell !== null && out && out.kind === 'colocada') {
       ctx.onPlaced?.(out);
       flash(cells[cell], 'cae', 520);
+      const placed = ctx.board().cells[cell] ?? 0;
+      sfx.colocar(placed);
+      const [px, py] = centerOf(cell);
+      sparks.burst(px, py, INGREDIENT_GLOW[placed], 10, 0.6);
       const seen = new Set<number>();
       out.closed.forEach((g) => g.cells.forEach((c) => seen.add(c)));
-      seen.forEach((c) => window.setTimeout(() => flash(cells[c], 'brillo', 900), reducedMotion() ? 0 : 60 * (Math.abs((c % n) - (cell % n)) + Math.abs(Math.floor(c / n) - Math.floor(cell / n)))));
+      const big = out.closed.length >= 2;
+      seen.forEach((c) => later(() => {
+        flash(cells[c], 'brillo', 900);
+        const v = ctx.board().cells[c];
+        const [x, y] = centerOf(c);
+        sparks.burst(x, y, INGREDIENT_GLOW[v ?? placed], big ? 16 : 9, big ? 1.2 : 0.8);
+      }, reducedMotion() ? 0 : 60 * (Math.abs((c % n) - (cell % n)) + Math.abs(Math.floor(c / n) - Math.floor(cell / n)))));
+      if (out.closed.length) {
+        later(() => sfx.cierre(), 60);
+        if (out.streakBefore >= 2) later(() => sfx.racha(out.streakBefore), 180);
+      }
+      if (big) { later(() => sfx.reaccion(), 40); vibrate([20, 40, 70]); }
       floatText(cell, `+${fmt(out.points)}`, out.closed.length >= 2);
       if (out.closed.length >= 3) banner(`Triple reacción ×${reactionMult(out.closed.length)}`);
       else if (out.closed.length === 2) banner(`Doble reacción ×${reactionMult(2)}`);
@@ -326,6 +352,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
       selected = null;
       renderCells();
       root.querySelector('.tablero-marco')?.classList.add('completo');
+      later(() => sfx.completo(), 500);
       later(() => ctx.onComplete(), reducedMotion() ? 300 : 1100);
     }
   }
@@ -394,6 +421,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
       timers.forEach((id) => window.clearTimeout(id));
       timers.clear();
       document.removeEventListener('keydown', onKey);
+      sparks.destroy();
       root.innerHTML = '';
     },
   };

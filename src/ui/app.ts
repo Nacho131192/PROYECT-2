@@ -11,6 +11,7 @@ import { installArtDefs, ingredientSvg } from './art';
 import { mountBoardView, type BoardViewHandle, type SlotInfo } from './boardView';
 import { bossInfo, mountBossView } from './bossView';
 import { openSheet } from './dom';
+import { isSoundOn, setSoundOn, sfx } from './sonido';
 import { mountEndView } from './endView';
 import { circleLabel } from './hud';
 import { relicCard } from './relicCard';
@@ -34,6 +35,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   let pending: number | null = null;
   const clearPending = () => { if (pending !== null) { window.clearTimeout(pending); pending = null; } };
   const settings = loadSettings();
+  setSoundOn(settings.sound);
 
   const save = () => {
     if (run.phase === 'victoria' || run.phase === 'derrota') {
@@ -64,6 +66,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   function menu() {
     const sheet = openSheet(`<h2>Pausa</h2><p>La partida se guarda sola en este dispositivo.</p>
       <div class="opciones">
+        <button type="button" class="opcion" data-m="sonido" aria-pressed="${isSoundOn()}"><span></span><span>Sonido y vibración</span><small>${isSoundOn() ? 'Activados' : 'Silenciados'}</small></button>
         <button type="button" class="opcion" data-m="reglas"><span></span><span>Cómo se juega</span><small></small></button>
         <button type="button" class="opcion" data-m="inicio"><span></span><span>Volver al inicio</span><small></small></button>
         <button type="button" class="opcion" data-m="abandonar"><span></span><span>Abandonar la partida</span><small></small></button>
@@ -73,6 +76,15 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       const t = e.target as HTMLElement;
       const m = t.closest<HTMLElement>('[data-m]')?.dataset.m;
       if (t.closest('[data-cerrar]')) sheet.close();
+      if (m === 'sonido') {
+        settings.sound = !isSoundOn();
+        setSoundOn(settings.sound);
+        saveSettings(settings);
+        const b = t.closest<HTMLElement>('[data-m]')!;
+        b.setAttribute('aria-pressed', String(settings.sound));
+        b.querySelector('small')!.textContent = settings.sound ? 'Activados' : 'Silenciados';
+        if (settings.sound) sfx.colocar(2);
+      }
       if (m === 'reglas') { sheet.close(); openHowTo(); }
       if (m === 'inicio') { sheet.close(); showHome(); }
       if (m === 'abandonar') {
@@ -150,7 +162,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       relics: slotInfo,
       place: (cell, ing) => { const out = applyPlace(run, cell, ing); save(); return out; },
       note: (cell, ing) => { toggleNote(run.board!, cell, ing); save(); },
-      onError: () => { if (run.phase === 'derrota') { clearPending(); pending = window.setTimeout(() => { pending = null; render(); }, 900); } },
+      onError: () => { if (run.phase === 'derrota') { sfx.estallido(); clearPending(); pending = window.setTimeout(() => { pending = null; render(); }, 900); } },
       onComplete: () => { finishBoard(run); save(); render(); },
       onRelicTap: (i, sel) => { relicSheet(i, sel); return false; },
       onPlaced: (out) => tutorial?.notify(out),
