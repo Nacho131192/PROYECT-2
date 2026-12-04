@@ -1,19 +1,15 @@
+import { BOSSES } from '../core/bosses';
 import { BOSS_ORDER, type RunState } from '../core/run';
+import type { BossId } from '../core/types';
 import { glyphSvg } from './art';
 import { escapeText } from './dom';
 import { ROMAN } from './hud';
 
-const BOSS_INFO = {
-  niebla: { name: 'La Niebla', glyph: 'niebla', text: 'Dos pistas están cubiertas de niebla: sabes que hay pista, pero no cuál. La niebla se disipa al cerrar un grupo que la contenga.' },
-  'balanza-corrupta': { name: 'La Balanza Corrupta', glyph: 'balanza-corrupta', text: 'Un ingrediente queda maldito: vale 0 y sus cierres no suben la racha.' },
-  homunculo: { name: 'El Homúnculo', glyph: 'homunculo', text: 'Cada 8 colocaciones, y tras cada error, borra uno de tus ingredientes y rompe la racha.' },
-} as const;
-
-export const bossInfo = (id: keyof typeof BOSS_INFO) => BOSS_INFO[id];
+export const bossInfo = (id: BossId) => BOSSES[id];
 
 export function mountBossView(root: HTMLElement, run: RunState, onStart: () => void): void {
   const id = BOSS_ORDER[run.circle];
-  const b = BOSS_INFO[id];
+  const b = BOSSES[id];
   root.innerHTML = `
   <section class="pantalla pantalla-jefe jefe-${id}">
     <div class="jefe-centro">

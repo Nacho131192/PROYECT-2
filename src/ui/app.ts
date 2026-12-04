@@ -1,4 +1,5 @@
 import { MAX_STABILITY } from '../config/balance';
+import { HOMUNCULUS_EVERY } from '../core/bosses';
 import { RELICS } from '../core/relics';
 import {
   applyPlace, continueAfterResult, currentTarget, finishBoard, modsOf, newRun, startBoard, useQuintessence, useSaturnEye,
@@ -68,6 +69,15 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
     });
   }
 
+  function bossStatus(): string {
+    const boss = run.boss;
+    if (!boss) return '';
+    if (boss.id === 'niebla') return boss.fogged.length ? `Pistas bajo la niebla: ${boss.fogged.length}. Cierra sus grupos para despejarlas.` : 'La niebla se ha disipado.';
+    if (boss.id === 'balanza-corrupta') return `Ingrediente maldito: ${INGREDIENT_NAMES[boss.cursed ?? 0]}. Vale 0 y no sube la racha.`;
+    const left = HOMUNCULUS_EVERY - boss.sinceErase;
+    return `El Homúnculo borrará un ingrediente en ${left} ${left === 1 ? 'colocación' : 'colocaciones'}, o al fallar.`;
+  }
+
   function renderBoard() {
     const isBoss = run.boss !== null;
     boardView = mountBoardView(root, {
@@ -87,7 +97,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       onRelicTap: (i, sel) => { relicSheet(i, sel); return false; },
       cursed: () => run.boss?.cursed ?? null,
       fogged: () => new Set(run.boss?.fogged ?? []),
-      bossNote: isBoss ? bossInfo(run.boss!.id).text : undefined,
+      bossStatus: isBoss ? bossStatus : undefined,
     });
   }
 

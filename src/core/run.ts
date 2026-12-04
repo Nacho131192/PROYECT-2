@@ -7,6 +7,7 @@ import { generatePuzzle } from './generator';
 import { LAYOUT_4, LAYOUT_6 } from './layout';
 import { RELICS, buildMods, errorCost, relicBoardEnd, relicBoardStart, type RelicId } from './relics';
 import { createRng, shuffle } from './rng';
+import { HOMUNCULUS_EVERY, homunculusErase, liftFog } from './bosses';
 import type { BossId, Ingredient } from './types';
 
 export type Phase = 'tablero' | 'resultado' | 'tienda' | 'aviso-jefe' | 'victoria' | 'derrota';
@@ -42,6 +43,8 @@ export interface RunState {
   lastResult: BoardResult | null;
   perBoard: { freeErrorsLeft: number; quintessenceLeft: number; saturnEyeLeft: number };
   stats: { errors: number; bestPlacement: number; boardsCleared: number };
+  /** Última casilla borrada por el Homúnculo (para animarla). */
+  lastErased: number | null;
 }
 
 export const BOSS_ORDER: BossId[] = ['niebla', 'balanza-corrupta', 'homunculo'];
@@ -64,6 +67,7 @@ export function newRun(seed: number): RunState {
     phase: 'tablero', board: null, boss: null, shop: null, lastResult: null,
     perBoard: { freeErrorsLeft: 0, quintessenceLeft: 0, saturnEyeLeft: 0 },
     stats: { errors: 0, bestPlacement: 0, boardsCleared: 0 },
+    lastErased: null,
   };
   startBoard(run);
   return run;
@@ -110,7 +114,28 @@ export function applyPlace(run: RunState, cell: number, ing: Ingredient): PlaceO
   } else if (out.kind === 'colocada') {
     run.stats.bestPlacement = Math.max(run.stats.bestPlacement, out.points);
   }
+  afterBoardChange(run, out);
   return out;
+}
+
+/** Efectos de jefe tras cualquier cambio del tablero. */
+function afterBoardChange(run: RunState, out: PlaceOutcome | null): void {
+  const boss = run.boss;
+  const b = run.board;
+  run.lastErased = null;
+  if (!boss || !b) return;
+  if (boss.fogged.length) boss.fogged = liftFog(b, boss.fogged);
+  if (boss.id === 'homunculo' && out && out.kind !== 'ignorada' && run.phase === 'tablero') {
+    let erase = out.kind === 'error';
+    if (out.kind === 'colocada') {
+      boss.sinceErase++;
+      if (boss.sinceErase >= HOMUNCULUS_EVERY) erase = true;
+    }
+    if (erase && !b.cells.every((v) => v !== null)) {
+      boss.sinceErase = 0;
+      run.lastErased = homunculusErase(b, createRng(mix(run.seed, boardNumber(run), b.placements, run.stats.errors)));
+    }
+  }
 }
 
 export function useQuintessence(run: RunState, cell: number): PlaceOutcome {
@@ -120,6 +145,7 @@ export function useQuintessence(run: RunState, cell: number): PlaceOutcome {
     run.perBoard.quintessenceLeft--;
     run.stats.bestPlacement = Math.max(run.stats.bestPlacement, out.points);
   }
+  afterBoardChange(run, out);
   return out;
 }
 
@@ -128,6 +154,7 @@ export function useSaturnEye(run: RunState, ing: Ingredient): boolean {
   const b = run.board;
   b.puzzle.solution.forEach((v, i) => { if (v === ing && b.cells[i] === null) reveal(b, i); });
   run.perBoard.saturnEyeLeft--;
+  afterBoardChange(run, null);
   return true;
 }
 

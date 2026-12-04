@@ -35,8 +35,8 @@ export interface BoardViewContext {
   cursed?: () => Ingredient | null;
   /** Pistas cubiertas de niebla. */
   fogged?: () => ReadonlySet<number>;
-  /** Mensaje fijo de jefe bajo el tablero. */
-  bossNote?: string;
+  /** Estado del jefe bajo el tablero (se actualiza en cada cambio). */
+  bossStatus?: () => string;
 }
 
 const KIND_NAME: Record<GroupKind, string> = { fila: 'fila', columna: 'columna', region: 'región', diagonal: 'diagonal' };
@@ -83,7 +83,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
       <div class="efectos" aria-hidden="true"></div>
     </div>
     <p class="pista" aria-live="polite"></p>
-    ${ctx.bossNote ? `<p class="nota-jefe">${escapeText(ctx.bossNote)}</p>` : ''}
+    ${ctx.bossStatus ? '<p class="nota-jefe" aria-live="polite"></p>' : ''}
     <div class="bandeja" style="--n:${n + 1}"></div>
   </section>`;
 
@@ -129,20 +129,23 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     const s = ctx.board();
     const fog = ctx.fogged?.() ?? new Set<number>();
     const cursed = ctx.cursed?.() ?? null;
-    const selIng = selected !== null ? s.cells[selected] : null;
+    const selIng = selected !== null && !fog.has(selected) ? s.cells[selected] : null;
     cells.forEach((el, i) => {
       const v = s.cells[i];
       const isGiven = s.puzzle.givens[i] || s.revealed[i];
       el.classList.toggle('pista-fija', isGiven && v !== null);
       el.classList.toggle('sel', i === selected);
       el.classList.toggle('guia', selected !== null && i !== selected && peers[selected].includes(i));
-      el.classList.toggle('igual', selIng !== null && v === selIng && i !== selected);
+      el.classList.toggle('igual', selIng !== null && v === selIng && i !== selected && !fog.has(i));
       el.classList.toggle('maldita', v !== null && v === cursed);
       const fogged = fog.has(i);
       el.classList.toggle('con-niebla', fogged);
       const key = fogged ? 'niebla' : v === null ? `n${s.notes[i]}` : `v${v}`;
-      if (el.dataset.key === key) return;
+      const prev = el.dataset.key;
+      if (prev === key) return;
       el.dataset.key = key;
+      if (prev?.startsWith('v') && key.startsWith('n')) flash(el, 'borrada', 900);
+      if (prev === 'niebla' && key.startsWith('v')) flash(el, 'disipa', 900);
       if (fogged) {
         delete el.dataset.ing;
         el.innerHTML = '<span class="niebla"></span>';
@@ -204,6 +207,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
   function renderHint() {
     const s = ctx.board();
     if (selected === null) { hint.textContent = 'Toca una casilla vacía y elige un ingrediente.'; hint.className = 'pista'; return; }
+    if ((ctx.fogged?.() ?? new Set()).has(selected)) { hint.textContent = 'Pista cubierta de niebla.'; hint.className = 'pista'; return; }
     if (s.cells[selected] !== null) { hint.textContent = `${INGREDIENT_NAMES[s.cells[selected] as number]}.`; hint.className = 'pista'; return; }
     const kinds = closingKinds(s, selected);
     hint.className = 'pista';
@@ -217,6 +221,8 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     renderCells();
     renderHud();
     renderHint();
+    const note = root.querySelector<HTMLElement>('.nota-jefe');
+    if (note && ctx.bossStatus) note.textContent = ctx.bossStatus();
   }
 
   function select(i: number | null) {

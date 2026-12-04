@@ -238,3 +238,11 @@ button{font:inherit;color:inherit}
 .ofertas{align-items:stretch}
 .oferta .carta{aspect-ratio:auto;flex:1;min-height:210px}
 .estadisticas dd{font:800 22px/1.2 var(--fs-texto)}
+.casilla.borrada{animation:borrada .9s ease-out}
+@keyframes borrada{0%{background:rgba(160,120,220,.6);box-shadow:inset 0 0 24px rgba(200,170,255,.9)}100%{background:transparent;box-shadow:none}}
+.casilla.disipa>.gema{animation:disipa .9s ease-out}
+@keyframes disipa{0%{opacity:0;filter:blur(6px)}100%{opacity:.9;filter:none}}
+.nota-jefe{padding:7px 12px;border-radius:12px;background:rgba(143,107,184,.14);box-shadow:inset 0 0 0 1px rgba(143,107,184,.35);margin:0 0 4px}
+.carta.grande{max-width:min(200px,52vw)}
+.opciones-ing{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))}
+.opciones-ing .ingrediente{min-height:58px}
