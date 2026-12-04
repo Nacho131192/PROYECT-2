@@ -100,3 +100,15 @@ describe('inicio y final de tablero', () => {
     expect(errorCost(['pacto-volatil'])).toBe(2);
   });
 });
+
+describe('Ouroboros (revisión)', () => {
+  test('no se gasta en una colocación sin cierre con racha ×1', () => {
+    const { mods, s } = board(['ouroboros']);
+    place(s, 1, 1, mods); // racha ×1: no hay nada que salvar
+    s.streak = 3;
+    place(s, 4, 2, mods);
+    expect(s.streak).toBe(3);
+    place(s, 6, 0, mods);
+    expect(s.streak).toBe(1);
+  });
+});

@@ -62,3 +62,16 @@ describe('generador', () => {
     }
   });
 });
+
+describe('niebla (revisión)', () => {
+  test('cada pista con niebla tiene alguna casilla vacía en todos sus grupos', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const p = generatePuzzle(LAYOUT_4, seed, 7, 2);
+      for (const c of p.fogged) {
+        for (const g of groupsOf(LAYOUT_4).filter((x) => x.cells.includes(c))) {
+          expect(g.cells.some((x) => !p.givens[x])).toBe(true);
+        }
+      }
+    }
+  });
+});

@@ -1,6 +1,6 @@
 import { candidates, countSolutions } from './solver';
 import { createRng, shuffle, type Rng } from './rng';
-import type { Layout } from './layout';
+import { groupsOf, type Layout } from './layout';
 import type { Ingredient } from './types';
 
 export interface Puzzle {
@@ -45,8 +45,12 @@ function attempt(layout: Layout, seed: number, clues: number, foggedCount: numbe
     const givenCells = shuffle(givens.flatMap((g, i) => (g ? [i] : [])), rng);
     const chosen: number[] = [];
     const probe = grid.slice();
+    const groups = groupsOf(layout);
+    // Una pista en un grupo formado solo por pistas perdería la niebla con el primer movimiento.
+    const coverable = (c: number) => groups.every((g) => !g.cells.includes(c) || g.cells.some((x) => grid[x] === null));
     for (const c of givenCells) {
       if (chosen.length === foggedCount) break;
+      if (!coverable(c)) continue;
       probe[c] = null;
       if (countSolutions(layout, probe, 2) === 1) chosen.push(c);
       else probe[c] = grid[c];

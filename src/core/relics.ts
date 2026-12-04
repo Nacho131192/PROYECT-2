@@ -25,7 +25,7 @@ export const RELICS: Record<RelicId, RelicDef> = {
   'bolsa-del-gremio': def('bolsa-del-gremio', 'Bolsa del Gremio', 'comun', 'Economía', 'bolsa', '+2 de oro al terminar cada tablero.'),
   'destilacion-pura': def('destilacion-pura', 'Destilación Pura', 'comun', 'Puntuación', 'gota2', 'Terminar un tablero sin errores da +50% de esencia en él.'),
   'alambique-doble': def('alambique-doble', 'Alambique Doble', 'rara', 'Puntuación', 'alambique', 'Las dobles reacciones cuentan como triples.'),
-  ouroboros: def('ouroboros', 'Ouroboros', 'rara', 'Puntuación', 'ouroboros', 'La primera colocación sin cierre de cada tablero no rompe la racha.'),
+  ouroboros: def('ouroboros', 'Ouroboros', 'rara', 'Puntuación', 'ouroboros', 'Una vez por tablero, una colocación sin cierre no rompe tu racha.'),
   'vapor-diagonal': def('vapor-diagonal', 'Vapor Diagonal', 'rara', 'Regla', 'diagonal', 'Las dos diagonales también puntúan al completarse.'),
   'balanza-de-plata': def('balanza-de-plata', 'Balanza de Plata', 'rara', 'Economía', 'balanza', 'Al terminar un tablero, 1 de oro por cada punto de estabilidad.'),
   'ojo-de-saturno': def('ojo-de-saturno', 'Ojo de Saturno', 'rara', 'Ayuda', 'ojo', 'Una vez por tablero, revela todas las posiciones de un ingrediente.', true),
@@ -63,7 +63,8 @@ export function buildMods(owned: RelicId[], boss?: BossMods): BoardMods {
       return next + (has('mortero-de-bronce') && kinds.includes('region') ? 1 : 0);
     },
     onNoClose(state) {
-      if (has('ouroboros') && !state.flags.ouroboros) {
+      // Solo se gasta cuando de verdad salva una racha.
+      if (has('ouroboros') && !state.flags.ouroboros && state.streak > 1) {
         state.flags.ouroboros = 1;
         return true;
       }

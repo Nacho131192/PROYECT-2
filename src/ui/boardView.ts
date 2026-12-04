@@ -70,6 +70,18 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
   let shownStability = ctx.stability();
   let shownStreak = s0.streak;
   let finished = false;
+  let destroyed = false;
+  const timers = new Set<number>();
+  /** Temporizador que se cancela al destruir la vista. */
+  const later = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => { timers.delete(id); if (!destroyed) fn(); }, ms);
+    timers.add(id);
+  };
+  /** Multiplicador real de una reacción con k grupos (Alambique Doble convierte ×2 en ×3). */
+  const reactionMult = (k: number) => {
+    const g = ctx.board().groups[0];
+    return ctx.mods.groupPoints(g, 1, k);
+  };
 
   root.innerHTML = `
   <section class="pantalla pantalla-tablero" aria-label="Tablero">
@@ -215,8 +227,8 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     if (s.cells[selected] !== null) { hint.textContent = `${INGREDIENT_NAMES[s.cells[selected] as number]}.`; hint.className = 'pista'; return; }
     const kinds = closingKinds(s, selected);
     hint.className = 'pista';
-    if (kinds.length >= 3) { hint.textContent = `Triple reacción: ${listKinds(kinds)} · ×${kinds.length}`; hint.classList.add('reaccion'); }
-    else if (kinds.length === 2) { hint.textContent = `Doble reacción: ${listKinds(kinds)} · ×2`; hint.classList.add('reaccion'); }
+    if (kinds.length >= 3) { hint.textContent = `Triple reacción: ${listKinds(kinds)} · ×${reactionMult(kinds.length)}`; hint.classList.add('reaccion'); }
+    else if (kinds.length === 2) { hint.textContent = `Doble reacción: ${listKinds(kinds)} · ×${reactionMult(2)}`; hint.classList.add('reaccion'); }
     else if (kinds.length === 1) hint.textContent = `Cierra la ${KIND_NAME[kinds[0]]}.`;
     else hint.textContent = notesMode ? 'Modo notas: elige ingredientes para apuntarlos.' : 'Elige el ingrediente.';
   }
@@ -286,15 +298,15 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
       out.closed.forEach((g) => g.cells.forEach((c) => seen.add(c)));
       seen.forEach((c) => window.setTimeout(() => flash(cells[c], 'brillo', 900), reducedMotion() ? 0 : 60 * (Math.abs((c % n) - (cell % n)) + Math.abs(Math.floor(c / n) - Math.floor(cell / n)))));
       floatText(cell, `+${fmt(out.points)}`, out.closed.length >= 2);
-      if (out.closed.length >= 3) banner(`Triple reacción ×${out.closed.length}`);
-      else if (out.closed.length === 2) banner('Doble reacción ×2');
+      if (out.closed.length >= 3) banner(`Triple reacción ×${reactionMult(out.closed.length)}`);
+      else if (out.closed.length === 2) banner(`Doble reacción ×${reactionMult(2)}`);
     }
     if (!finished && isComplete(ctx.board())) {
       finished = true;
       selected = null;
       renderCells();
       root.querySelector('.tablero-marco')?.classList.add('completo');
-      window.setTimeout(() => ctx.onComplete(), reducedMotion() ? 300 : 1100);
+      later(() => ctx.onComplete(), reducedMotion() ? 300 : 1100);
     }
   }
 
@@ -349,6 +361,8 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
   document.addEventListener('keydown', onKey);
 
   update();
+  // Si el tablero ya estaba completo (recarga durante la animación final), se termina igualmente.
+  if (isComplete(ctx.board())) afterPlace(null, null);
 
   return {
     update,
@@ -356,6 +370,9 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     afterExternal: afterPlace,
     selected: () => selected,
     destroy() {
+      destroyed = true;
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
       document.removeEventListener('keydown', onKey);
       root.innerHTML = '';
     },

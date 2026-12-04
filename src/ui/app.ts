@@ -31,6 +31,8 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   let hasSaved = opts.seed === undefined && loadRun() !== null;
   let boardView: BoardViewHandle | null = null;
   let tutorial: Tutorial | null = null;
+  let pending: number | null = null;
+  const clearPending = () => { if (pending !== null) { window.clearTimeout(pending); pending = null; } };
   const settings = loadSettings();
 
   const save = () => {
@@ -51,6 +53,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   }
 
   function showHome() {
+    clearPending();
     boardView?.destroy();
     boardView = null;
     tutorial?.destroy();
@@ -147,7 +150,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       relics: slotInfo,
       place: (cell, ing) => { const out = applyPlace(run, cell, ing); save(); return out; },
       note: (cell, ing) => { toggleNote(run.board!, cell, ing); save(); },
-      onError: () => { if (run.phase === 'derrota') window.setTimeout(render, 900); },
+      onError: () => { if (run.phase === 'derrota') { clearPending(); pending = window.setTimeout(() => { pending = null; render(); }, 900); } },
       onComplete: () => { finishBoard(run); save(); render(); },
       onRelicTap: (i, sel) => { relicSheet(i, sel); return false; },
       onPlaced: (out) => tutorial?.notify(out),
@@ -164,6 +167,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   }
 
   function render() {
+    clearPending();
     boardView?.destroy();
     boardView = null;
     tutorial?.destroy();

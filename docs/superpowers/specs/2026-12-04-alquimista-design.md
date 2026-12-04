@@ -147,7 +147,7 @@ Hay tres rarezas, que afectan al precio y a la frecuencia en la tienda: **común
 | 7 | Bolsa del Gremio | Común | Economía | +2 de oro al terminar cada tablero. |
 | 8 | Destilación Pura | Común | Puntuación | Terminar un tablero sin errores da +50% de esencia en ese tablero. |
 | 9 | Alambique Doble | Rara | Puntuación | Las dobles reacciones cuentan como triples. |
-| 10 | Ouroboros | Rara | Puntuación | La racha no se rompe con la primera colocación que no cierra nada en cada tablero. |
+| 10 | Ouroboros | Rara | Puntuación | Una vez por tablero, una colocación que no cierra nada no rompe la racha (solo se gasta si hay racha que salvar). |
 | 11 | Vapor Diagonal | Rara | Regla | Las dos diagonales también puntúan al completarse. No son restricción del sudoku. |
 | 12 | Balanza de Plata | Rara | Economía | Al terminar un tablero, ganas 1 de oro por cada punto de estabilidad que te quede. |
 | 13 | Ojo de Saturno | Rara | Ayuda | Una vez por tablero, revela todas las posiciones de un ingrediente a tu elección. |
