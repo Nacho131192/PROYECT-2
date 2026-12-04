@@ -5,7 +5,7 @@ const RUN_KEY = 'transmuta-partida-v1';
 const SETTINGS_KEY = 'transmuta-ajustes-v1';
 
 /** `sound`: sonido y vibración (activados salvo que se silencien). */
-export interface Settings { tutorialDone: boolean; best?: number; sound: boolean }
+export interface Settings { tutorialDone: boolean; best?: number; sound: boolean; tips: string[] }
 
 export function saveRun(run: RunState): void {
   try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch { /* sin almacenamiento: se juega igual */ }
@@ -54,9 +54,9 @@ export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     const data = raw ? (JSON.parse(raw) as Partial<Settings>) : {};
-    return { tutorialDone: data.tutorialDone === true, best: typeof data.best === 'number' ? data.best : undefined, sound: data.sound !== false };
+    return { tutorialDone: data.tutorialDone === true, best: typeof data.best === 'number' ? data.best : undefined, sound: data.sound !== false, tips: Array.isArray(data.tips) ? data.tips.filter((t) => typeof t === 'string') : [] };
   } catch {
-    return { tutorialDone: false, sound: true };
+    return { tutorialDone: false, sound: true, tips: [] };
   }
 }
 

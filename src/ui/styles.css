@@ -310,3 +310,4 @@ button{font:inherit;color:inherit}
 .fila-gemas .gema{width:34px;height:34px}
 .opcion span:first-child:empty{display:none}
 .opcion:has(span:first-child:empty){grid-template-columns:1fr auto}
+.jefe-centro .tutorial{text-align:left;margin-top:18px}

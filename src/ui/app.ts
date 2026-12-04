@@ -1,4 +1,4 @@
-import { MAX_STABILITY } from '../config/balance';
+import { MAX_STABILITY, REPAIR_COST, SLOTS } from '../config/balance';
 import { HOMUNCULUS_EVERY } from '../core/bosses';
 import { RELICS } from '../core/relics';
 import {
@@ -17,7 +17,7 @@ import { mountEndView } from './endView';
 import { circleLabel } from './hud';
 import { relicCard } from './relicCard';
 import { mountHomeView, openHowTo } from './homeView';
-import { startTutorial, type Tutorial } from './tutorial';
+import { showTip, startTutorial, TIPS, type TipId, type Tutorial } from './tutorial';
 import { clearRun, loadRun, loadSettings, saveRun, saveSettings } from '../storage';
 import { mountResultView } from './resultView';
 import { mountShopView } from './shopView';
@@ -70,6 +70,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       <div class="opciones">
         <button type="button" class="opcion" data-m="sonido" aria-pressed="${isSoundOn()}"><span></span><span>Sonido y vibración</span><small>${isSoundOn() ? 'Activados' : 'Silenciados'}</small></button>
         <button type="button" class="opcion" data-m="reglas"><span></span><span>Cómo se juega</span><small></small></button>
+        <button type="button" class="opcion" data-m="tutorial"><span></span><span>Repetir el tutorial</span><small></small></button>
         <button type="button" class="opcion" data-m="inicio"><span></span><span>Volver al inicio</span><small></small></button>
         <button type="button" class="opcion" data-m="abandonar"><span></span><span>Abandonar la partida</span><small></small></button>
       </div>
@@ -88,6 +89,14 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
         if (settings.sound) sfx.colocar(2);
       }
       if (m === 'reglas') { sheet.close(); openHowTo(); }
+      if (m === 'tutorial') {
+        // Vuelven a salir los avisos del tablero (ahora mismo), de la tienda y del primer jefe.
+        settings.tutorialDone = false;
+        settings.tips = [];
+        saveSettings(settings);
+        sheet.close();
+        startBoardTutorial();
+      }
       if (m === 'inicio') { sheet.close(); showHome(); }
       if (m === 'abandonar') {
         sheet.close();
@@ -173,11 +182,24 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       fogged: () => new Set(run.boss?.fogged ?? []),
       bossStatus: isBoss ? bossStatus : undefined,
     });
-    if (!settings.tutorialDone && boardNumber(run) === 0 && !opts.skipHome) {
-      const host = root.querySelector('.pantalla-tablero') as HTMLElement;
-      tutorial = startTutorial(host, () => { settings.tutorialDone = true; saveSettings(settings); tutorial = null; });
-      host.insertBefore(host.querySelector('.tutorial') as HTMLElement, host.querySelector('.bandeja'));
-    }
+    if (!settings.tutorialDone && boardNumber(run) === 0 && !opts.skipHome) startBoardTutorial();
+  }
+
+  /** Tutorial del tablero: tres avisos que se cierran al hacer lo que piden. */
+  function startBoardTutorial() {
+    const host = root.querySelector('.pantalla-tablero') as HTMLElement | null;
+    if (!host || tutorial) return;
+    tutorial = startTutorial(host, () => { settings.tutorialDone = true; saveSettings(settings); tutorial = null; });
+    host.insertBefore(host.querySelector('.tutorial') as HTMLElement, host.querySelector('.bandeja'));
+  }
+
+  /** Aviso de una sola vez (tienda, primer jefe), colocado tras `after`. */
+  function tipOnce(id: TipId, host: string, after: string) {
+    if (opts.skipHome || settings.tips.includes(id)) return;
+    const el = root.querySelector<HTMLElement>(host);
+    if (!el) return;
+    const tip = TIPS[id];
+    showTip(el, tip.title, tip.text(SLOTS, REPAIR_COST), () => { settings.tips.push(id); saveSettings(settings); }, el.querySelector(after));
   }
 
   function render() {
@@ -204,8 +226,14 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
     switch (run.phase) {
       case 'tablero': renderBoard(); break;
       case 'resultado': mountResultView(root, run, () => { continueAfterResult(run); save(); render(); }); break;
-      case 'tienda': mountShopView(root, run, () => { save(); render(); }, () => { save(); render(); }); break;
-      case 'aviso-jefe': mountBossView(root, run, () => { startBoard(run); save(); render(); }); break;
+      case 'tienda':
+        mountShopView(root, run, () => { save(); render(); }, () => { save(); render(); });
+        tipOnce('tienda', '.pantalla-tienda', '.tienda-intro');
+        break;
+      case 'aviso-jefe':
+        mountBossView(root, run, () => { startBoard(run); save(); render(); });
+        tipOnce('jefe', '.jefe-centro', '.jefe-regla');
+        break;
       case 'victoria':
       case 'derrota': mountEndView(root, run, newGame); break;
     }

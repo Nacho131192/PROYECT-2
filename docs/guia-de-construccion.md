@@ -4,7 +4,7 @@ Primera versión terminada el 4 de diciembre de 2026.
 
 **Para jugar:** https://nacho131192.github.io/PROYECT-2/
 
-**Resumen:** 89 pruebas automáticas, todas en verde (82 en la primera versión). Una partida completa de 9 tableros jugada de principio a fin en el navegador del móvil terminó sin errores ni desbordes de pantalla, a 60 fotogramas por segundo.
+**Resumen:** 91 pruebas automáticas, todas en verde (82 en la primera versión). Una partida completa de 9 tableros jugada de principio a fin en el navegador del móvil terminó sin errores ni desbordes de pantalla, a 60 fotogramas por segundo.
 
 Cada fase se subió a `main` y se publicó en GitHub Pages al terminar. Al final, un revisor independiente leyó todo el código y corregí lo importante que encontró.
 
@@ -149,6 +149,13 @@ Los cuatro fallos menores que dejó la revisión, cada uno con una prueba que pr
 2. Con la mesa llena, lo que se obtiene al vender el reactivo sustituido cuenta para pagar. Los reactivos cuya venta no alcanza aparecen desactivados.
 3. Las partidas guardadas dañadas se descartan al cargar. Si aun así fallan al mostrarse, se vuelve al inicio con una partida nueva.
 4. La versión de la caché sin conexión depende del contenido de los archivos, no solo de sus nombres, y la instalación los pide sin pasar por la caché del navegador. Así un icono nuevo llega a las instalaciones antiguas.
+
+### Más ayuda para aprender
+
+- **Aviso en la primera tienda**: qué son los reactivos, las ranuras, la sustitución, «Renovar» y «Reparar caldero».
+- **Aviso en el primer jefe**: qué es un jefe y dónde se recuerda su regla durante el tablero.
+- **«Repetir el tutorial»** en el menú de pausa: vuelve a mostrar los tres avisos del tablero en ese momento, y los de la tienda y el jefe la próxima vez que se llegue a ellos.
+- Los avisos vistos se guardan en los ajustes del dispositivo.
 
 ## Lo que no está hecho
 
