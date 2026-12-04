@@ -3,7 +3,7 @@ import { LAYOUT_4 } from '../../src/core/layout';
 import type { Puzzle } from '../../src/core/generator';
 import type { Ingredient } from '../../src/core/types';
 import {
-  createBoard, defaultMods, isComplete, place, placeQuintessence, reveal, toggleNote, wouldClose,
+  closingKinds, createBoard, defaultMods, isComplete, place, placeQuintessence, reveal, toggleNote, wouldClose,
   type BoardState,
 } from '../../src/core/board';
 
@@ -124,6 +124,7 @@ describe('ayudas', () => {
     expect(wouldClose(s, 5)).toBe(3);
     const t = createBoard(puzzle(), mods);
     expect(wouldClose(t, 5)).toBe(0);
+    expect(closingKinds(s, 5).sort()).toEqual(['columna', 'fila', 'region']);
   });
 });
 

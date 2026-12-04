@@ -85,6 +85,10 @@ function closingGroups(s: BoardState, cell: number): number[] {
   return out;
 }
 
+export function closingKinds(s: BoardState, cell: number): GroupKind[] {
+  return s.cells[cell] === null ? closingGroups(s, cell).map((gi) => s.groups[gi].kind) : [];
+}
+
 export function wouldClose(s: BoardState, cell: number): number {
   return s.cells[cell] === null ? closingGroups(s, cell).length : 0;
 }
