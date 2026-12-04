@@ -1,53 +1,114 @@
 import type { Ingredient } from '../core/types';
 import { INGREDIENT_NAMES } from '../core/types';
 
-/** Gemas de los ingredientes en el estilo «Taller a la luz de las velas». */
-const SHAPES: { main: string; circle?: boolean; up?: boolean; bar?: [number, number]; cross?: boolean }[] = [
-  { main: 'M50 12L88 80H12Z', up: true }, // Fuego
-  { main: 'M12 20H88L50 88Z' }, // Agua
-  { main: 'M50 12L88 80H12Z', up: true, bar: [60, 26] }, // Aire
-  { main: 'M12 20H88L50 88Z', bar: [42, 26] }, // Tierra
-  { main: '', circle: true, bar: [50, 28] }, // Sal
-  { main: 'M50 8L78 52H22Z', up: true, cross: true }, // Azufre
-];
-
-const GEM: [string, string, string][] = [
-  ['#ffb08a', '#ff5a2e', '#a8200f'],
-  ['#aee0ff', '#3f95f0', '#14468f'],
-  ['#fffbe0', '#ffe066', '#c7951c'],
-  ['#d6ffc7', '#5ccf5c', '#1f6e2c'],
-  ['#ffffff', '#dfe7ee', '#8c9aa8'],
-  ['#ffe2a6', '#ffaa2a', '#b35a0a'],
-];
+/**
+ * Gemas talladas del «taller vivo»: un corte por ingrediente (rubí triangular,
+ * zafiro en lágrima, citrino hexagonal, esmeralda escalonada, perla y ámbar en
+ * rombo) con su símbolo alquímico grabado en la mesa de la gema.
+ */
+const BASE = ['#e0302a', '#2a78de', '#f2cf3f', '#1f9c55', '#efe8df', '#ff8f1c'];
 
 export const INGREDIENT_GLOW = ['#ff7a45', '#5aa8ff', '#ffe066', '#6fdc6f', '#e8eef4', '#ffb340'];
+
+/** Símbolos alquímicos en una caja de 100×100. */
+const SYM = [
+  'M50 14L86 78H14Z', // Fuego
+  'M14 22H86L50 86Z', // Agua
+  'M50 14L86 78H14Z M10 58H90', // Aire
+  'M14 22H86L50 86Z M10 42H90', // Tierra
+  'M50 16A34 34 0 1 1 49.9 16Z M14 50H86', // Sal
+  'M50 8L76 50H24Z M50 50V94 M32 72H68', // Azufre
+];
+
+type Pt = [number, number];
+interface Cut { pts: Pt[]; c: Pt; rings: number[] }
+
+const teardrop = (): Pt[] =>
+  Array.from({ length: 18 }, (_, k) => {
+    const t = (k / 18) * Math.PI * 2;
+    return [50 + 37 * Math.sin(t) * Math.sin(t / 2), 7 + (86 * (1 - Math.cos(t))) / 2] as Pt;
+  });
+
+/** Cortes de cada gema; `null` es la perla (redonda, sin facetas). */
+const CUTS: (Cut | null)[] = [
+  { pts: [[50, 7], [94, 85], [6, 85]], c: [50, 60], rings: [0.5] },
+  { pts: teardrop(), c: [50, 60], rings: [0.55] },
+  { pts: Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 3; return [50 + 44 * Math.cos(a), 51 + 44 * Math.sin(a)] as Pt; }), c: [50, 51], rings: [0.55] },
+  { pts: [[27, 10], [73, 10], [90, 27], [90, 73], [73, 90], [27, 90], [10, 73], [10, 27]], c: [50, 50], rings: [0.78, 0.55] },
+  null,
+  { pts: [[50, 4], [92, 50], [50, 96], [8, 50]], c: [50, 50], rings: [0.48] },
+];
+
+const LIGHT = -2.3; // luz desde arriba a la izquierda
+
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const toHex = (c: number[]) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+/** Aclara (t > 0) u oscurece (t < 0) un color. */
+const shade = (h: string, t: number) => toHex(hex(h).map((v) => (t >= 0 ? v + (255 - v) * t : v * (1 + t))));
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const pts = (p: Pt[]) => p.map(([x, y]) => `${r1(x)},${r1(y)}`).join(' ');
 
 /** Definiciones compartidas (degradados). Se inyectan una vez en el documento. */
 export function installArtDefs(doc: Document = document): void {
   if (doc.getElementById('transmuta-defs')) return;
-  const grads = GEM.map(([a, b, c], k) =>
-    `<linearGradient id="gema-${k}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`,
+  const mesas = BASE.map((b, k) =>
+    `<linearGradient id="gema-${k}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${shade(b, 0.55)}"/><stop offset=".5" stop-color="${shade(b, 0.1)}"/><stop offset="1" stop-color="${shade(b, -0.25)}"/></linearGradient>`,
   ).join('');
+  const perla = '<radialGradient id="perla-g" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe8df"/><stop offset=".85" stop-color="#b9aeb8"/><stop offset="1" stop-color="#8d8294"/></radialGradient>'
+    + '<linearGradient id="perla-iris" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd6f0" stop-opacity="0"/><stop offset=".4" stop-color="#d6f0ff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff2c8" stop-opacity=".35"/><stop offset="1" stop-color="#ffd6f0" stop-opacity="0"/></linearGradient>';
   const wrap = doc.createElement('div');
-  wrap.innerHTML = `<svg id="transmuta-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${grads}
+  wrap.innerHTML = `<svg id="transmuta-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${mesas}${perla}
   <radialGradient id="niebla-g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#d9cbe8" stop-opacity=".95"/><stop offset="1" stop-color="#8f7fa6" stop-opacity=".85"/></radialGradient></defs></svg>`;
   doc.body.prepend(wrap.firstElementChild as Element);
 }
 
-export function ingredientSvg(ing: Ingredient, label = true): string {
-  const s = SHAPES[ing];
-  const dark = GEM[ing][2];
-  const main = s.circle ? '<circle cx="50" cy="50" r="34"/>' : `<path d="${s.main}"/>`;
-  let o = `<g fill="url(#gema-${ing})" stroke="${dark}" stroke-width="3" stroke-linejoin="round">${main}</g>`;
-  const hl = s.circle ? 'M30 40Q34 28 46 24' : s.up ? 'M40 46L48 31' : 'M26 28H50';
-  o += `<path d="${hl}" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-  if (s.bar) o += `<path d="M${50 - s.bar[1]} ${s.bar[0]}H${50 + s.bar[1]}" stroke="${dark}" stroke-width="5.5" stroke-linecap="round" stroke-opacity=".75"/>`;
-  if (s.cross) {
-    o += `<path d="M50 54V94M34 74H66" stroke="${dark}" stroke-width="7" stroke-linecap="round"/>`;
-    o += `<path d="M50 56V92M36 74H64" stroke="url(#gema-${ing})" stroke-width="3.5" stroke-linecap="round"/>`;
+/** Símbolo grabado: surco oscuro, halo claro y filo de luz, legible a tamaño pequeño. */
+function engraving(ing: number, center: Pt): string {
+  const b = BASE[ing], sc = 0.32;
+  const line = (stroke: string, op: string, w: number, d = 0) =>
+    `<path d="${SYM[ing]}" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${w}"${d ? ` transform="translate(${d} ${d * 1.4})"` : ''}/>`;
+  return `<g transform="translate(${r1(center[0] - 50 * sc)} ${r1(center[1] - 50 * sc)}) scale(${sc})" fill="none" stroke-linecap="round" stroke-linejoin="round">`
+    + line(shade(b, 0.6), '.4', 22) + line(shade(b, -0.75), '.95', 14) + line('#fff', '.9', 5, 2.5) + '</g>';
+}
+
+function gemBody(ing: number): string {
+  const b = BASE[ing], cut = CUTS[ing];
+  if (!cut) {
+    return '<circle cx="50" cy="50" r="40" fill="url(#perla-g)"/><circle cx="50" cy="50" r="40" fill="url(#perla-iris)"/>'
+      + '<circle cx="50" cy="50" r="40" fill="none" stroke="#6f6574" stroke-opacity=".5" stroke-width="1.5"/>'
+      + engraving(ing, [50, 50])
+      + '<ellipse cx="36" cy="32" rx="11" ry="7" fill="#fff" opacity=".85" transform="rotate(-30 36 32)"/><circle cx="62" cy="70" r="3" fill="#fff" opacity=".35"/>';
   }
+  const [cx, cy] = cut.c, n = cut.pts.length;
+  const ring = (s: number) => cut.pts.map(([x, y]) => [cx + (x - cx) * s, cy + (y - cy) * s] as Pt);
+  const levels = [cut.pts, ...cut.rings.map(ring)];
+  let facets = '';
+  for (let L = 0; L < levels.length - 1; L++) {
+    const A = levels[L], B = levels[L + 1];
+    for (let k = 0; k < n; k++) {
+      const k2 = (k + 1) % n;
+      const ang = Math.atan2((A[k][1] + A[k2][1]) / 2 - cy, (A[k][0] + A[k2][0]) / 2 - cx);
+      const tone = shade(b, Math.cos(ang - LIGHT) * 0.42 - 0.12 - L * 0.04);
+      facets += `<polygon points="${pts([A[k], A[k2], B[k2], B[k]])}" fill="${tone}"/>`;
+    }
+  }
+  const table = levels[levels.length - 1];
+  const hl = table.slice(0, Math.max(2, Math.floor(n / 3)));
+  const outline = pts(cut.pts);
+  return `<polygon points="${outline}" fill="${shade(b, -0.35)}"/>${facets}`
+    + `<polygon points="${pts(table)}" fill="url(#gema-${ing})"/>`
+    + engraving(ing, cut.c)
+    + `<polyline points="${pts(hl)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`
+    + `<polygon points="${outline}" fill="none" stroke="${shade(b, -0.65)}" stroke-width="1.6" stroke-linejoin="round"/>`
+    + `<path d="M${r1(cut.pts[0][0] - 1)} ${r1(cut.pts[0][1] + 6)}l-3 7" stroke="#fff" stroke-opacity=".9" stroke-width="2.5" stroke-linecap="round"/>`;
+}
+
+/** El cuerpo de cada gema es fijo: se calcula una vez. */
+const BODIES = BASE.map((_, k) => gemBody(k));
+
+export function ingredientSvg(ing: Ingredient, label = true): string {
   const aria = label ? `role="img" aria-label="${INGREDIENT_NAMES[ing]}"` : 'aria-hidden="true"';
-  return `<svg class="gema" viewBox="0 0 100 100" ${aria}>${o}</svg>`;
+  return `<svg class="gema" viewBox="0 0 100 100" ${aria}>${BODIES[ing]}</svg>`;
 }
 
 /** Glifos de línea (32×32) para reactivos, jefes e interfaz. */
