@@ -4,7 +4,7 @@ Primera versión terminada el 4 de diciembre de 2026.
 
 **Para jugar:** https://nacho131192.github.io/PROYECT-2/
 
-**Resumen:** 82 pruebas automáticas, todas en verde. Una partida completa de 9 tableros jugada de principio a fin en el navegador del móvil terminó sin errores ni desbordes de pantalla, a 60 fotogramas por segundo.
+**Resumen:** 89 pruebas automáticas, todas en verde (82 en la primera versión). Una partida completa de 9 tableros jugada de principio a fin en el navegador del móvil terminó sin errores ni desbordes de pantalla, a 60 fotogramas por segundo.
 
 Cada fase se subió a `main` y se publicó en GitHub Pages al terminar. Al final, un revisor independiente leyó todo el código y corregí lo importante que encontró.
 
@@ -110,14 +110,50 @@ Un revisor independiente leyó todo el código. No encontró nada crítico y con
 4. **Alambique Doble**: con él, el aviso decía «×2» aunque puntúa ×3. Ahora muestra el multiplicador real.
 5. **La Niebla** a veces cubría una pista en un grupo formado solo por pistas, y se disipaba con el primer movimiento. Ya no pasa.
 
+## Fase 7: dirección de arte «taller vivo»
+
+Se diseñó primero como maqueta jugable (`public/maquetas/taller-vivo/`, publicada en https://nacho131192.github.io/PROYECT-2/maquetas/taller-vivo/) y, con el visto bueno de Nacho, se llevó al juego en cuatro entregas.
+
+**Hecho**
+1. **Gemas talladas** (`src/ui/art.ts`), una por ingrediente, con su símbolo alquímico grabado:
+   - Fuego: rubí en talla trillón, con facetas en estrella y una ascua dentro.
+   - Agua: zafiro en lágrima.
+   - Aire: citrino hexagonal.
+   - Tierra: esmeralda escalonada, en verde bosque.
+   - Sal: perla.
+   - Azufre: ámbar en rombo, naranja encendido, con luz atrapada.
+   
+   Se distinguen por la forma aunque no se vea el color. El cuerpo de cada gema se calcula una vez y los degradados son compartidos.
+2. **Mesa tallada** (`boardView.ts` y `styles.css`):
+   - Marco de cobre con remaches y esquinas labradas.
+   - Madera con veta y huecos con relieve.
+   - Franjas de madera entre regiones.
+   - Engaste de cobre en las pistas fijas.
+3. **Efectos** (`chispas.ts` y `sonido.ts`):
+   - Chispas del color de la gema y vibración en Android.
+   - Sonido sintetizado con Web Audio, sin archivos: nota por gema, burbujeo al cerrar, arpegio de racha, golpe de reacción, error, tablero completo, monedas en la tienda y estallido del caldero.
+   - Opción «Sonido y vibración» en el menú de pausa, guardada en los ajustes.
+4. **Ambiente** (`ambiente.ts`):
+   - Ascuas en todas las pantallas: 25, a unos 30 fotogramas por segundo, en pausa con la pestaña oculta y sin animación si el sistema pide reducir movimiento.
+   - Velas y estantes a partir de 1000 píxeles de ancho.
+   - La luz y el marco del tablero se calientan con la racha.
+
+**Cambios respecto al plan**
+- El símbolo grabado se reforzó (más grande, surco oscuro y filo de luz) porque apenas se veía en el móvil.
+- Se probaron gemas generadas con Pollinations como referencia. Se descartaron: no respetaban las formas, no traían símbolos, llevaban marca de agua y fondo, y no eran coherentes entre sí. De ellas salieron dos mejoras para las gemas SVG: más facetas y ascua en Fuego, y colores más separados entre Tierra y Azufre.
+
+## Correcciones posteriores
+
+Los cuatro fallos menores que dejó la revisión, cada uno con una prueba que primero fallaba (salvo la caché, comprobada compilando):
+1. Las teclas ya no colocan ingredientes con una ventana abierta.
+2. Con la mesa llena, lo que se obtiene al vender el reactivo sustituido cuenta para pagar. Los reactivos cuya venta no alcanza aparecen desactivados.
+3. Las partidas guardadas dañadas se descartan al cargar. Si aun así fallan al mostrarse, se vuelve al inicio con una partida nueva.
+4. La versión de la caché sin conexión depende del contenido de los archivos, no solo de sus nombres, y la instalación los pide sin pasar por la caché del navegador. Así un icono nuevo llega a las instalaciones antiguas.
+
 ## Lo que no está hecho
 
-- **Pendiente de la revisión, menor:**
-  - En escritorio, las teclas numéricas siguen colocando ingredientes con una ventana abierta.
-  - Con la mesa llena, el precio no descuenta lo que obtienes al vender. Basta con vender primero.
-  - Una partida guardada corrupta podría fallar al continuar. No debería ocurrir con datos normales.
-  - Al cambiar solo el icono, una instalación antigua puede tardar en verlo.
-- **Fuera del alcance de esta versión**, según el diseño aprobado: desbloqueos permanentes, reto diario, clasificaciones, anuncios, compras, tiendas de aplicaciones, música y efectos de sonido.
+- **Fuera del alcance de esta versión**, según el diseño aprobado: desbloqueos permanentes, reto diario, clasificaciones, anuncios, compras, tiendas de aplicaciones y música. Los efectos de sonido ya están hechos (fase 7).
+- **Sin comprobar a oído**: el volumen y el carácter de los sonidos solo se pueden juzgar en un móvil real.
 - **Fuentes sin conexión**: se guardan a partir de la segunda visita con conexión. En la primera visita sin red se ve la tipografía del sistema.
 - **Equilibrio real**: objetivos, precios y fuerza de los reactivos salen de simulaciones sin reactivos. Hay que ajustarlos jugando. Con buenos reactivos de puntuación (Alambique Doble con Mortero de Bronce) la esencia se dispara: en la partida de prueba se llegó a 111.801.
 - **La mano de 3 ingredientes** queda como alternativa preparada en el diseño, pero no está programada.

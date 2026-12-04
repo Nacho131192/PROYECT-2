@@ -216,6 +216,7 @@ La partida en curso se guarda en el dispositivo, así que se puede cerrar la apl
 ## 9. Decisiones pendientes de Nacho
 
 - **Decidido**: estilo visual **Taller a la luz de las velas** (madera, cobre y gemas que brillan; ver `maquetas/estilos/`).
+- **Decidido**: evolución **taller vivo** (gemas talladas con símbolo grabado, mesa tallada, chispas, sonido y ambiente; ver `public/maquetas/taller-vivo/` y la fase 7 de la guía de construcción). Incluye efectos de sonido sintetizados, sin música.
 - **Decidido**: nombre **Transmuta**.
 
 - **Decidido**: **bandeja libre** en la primera versión. La mano de 3 ingredientes queda como alternativa por si, al jugar, la estrategia resulta mecánica. El código debe permitir añadirla sin rehacer el motor.
