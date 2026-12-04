@@ -1,7 +1,7 @@
 # Diseño: Transmuta, juego de sudoku alquímico con reactivos
 
 Fecha: 4 de diciembre de 2026
-Estado: borrador para aprobación de Nacho
+Estado: aprobado
 
 ## 1. Intención
 
@@ -218,12 +218,8 @@ La partida en curso se guarda en el dispositivo, así que se puede cerrar la apl
 - **Decidido**: estilo visual **Taller a la luz de las velas** (madera, cobre y gemas que brillan; ver `maquetas/estilos/`).
 - **Decidido**: nombre **Transmuta**.
 
-Pendiente:
-
-1. **Bandeja libre o mano de ingredientes.**
-   - **Bandeja libre** (lo descrito hasta ahora): eliges cualquier ingrediente en cada colocación.
-   - **Mano de ingredientes**: solo tienes 3 ingredientes en la mano, sacados de una bolsa con los que faltan, y repones al colocar, como las tres piezas de Block Blast. Obliga a decidir el orden con restricciones reales y evita que la jugada óptima sea mecánica, pero añade algo de azar y algún atasco que habría que resolver (por ejemplo, descartar a cambio de oro).
-2. **Aprobar este documento**: reglas, reactivos, jefes y alcance de la primera versión.
+- **Decidido**: **bandeja libre** en la primera versión. La mano de 3 ingredientes queda como alternativa por si, al jugar, la estrategia resulta mecánica. El código debe permitir añadirla sin rehacer el motor.
+- **Aprobado** por Nacho el 4 de diciembre de 2026.
 
 ## 10. Decisiones tomadas por mí tras la revisión
 
