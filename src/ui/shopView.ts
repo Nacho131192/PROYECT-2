@@ -1,6 +1,6 @@
 import { MAX_STABILITY, REPAIR_COST, SLOTS } from '../config/balance';
 import { RELICS } from '../core/relics';
-import { buyRelic, leaveShop, priceOf, repair, reroll, sellRelic, sellValue, type RunState } from '../core/run';
+import { buyRelic, canAfford, leaveShop, priceOf, repair, reroll, sellRelic, sellValue, type RunState } from '../core/run';
 import { glyphSvg } from './art';
 import { escapeText, openSheet } from './dom';
 import { miniHud } from './hud';
@@ -12,7 +12,7 @@ export function mountShopView(root: HTMLElement, run: RunState, onChange: () => 
   const nextIsBoss = run.boardIndex === 1;
   const offers = shop.offers.map((id, i) => {
     const sold = shop.sold[i];
-    const canPay = run.gold >= priceOf(id);
+    const canPay = canAfford(run, i);
     return `<div class="oferta${sold ? ' vendida' : ''}">${relicCard(id, { price: true })}
       <button type="button" class="boton${canPay ? '' : ' secundario'}" data-comprar="${i}" ${sold || !canPay ? 'disabled' : ''}>${sold ? 'Comprado' : canPay ? 'Comprar' : 'Falta oro'}</button></div>`;
   }).join('');
@@ -43,12 +43,14 @@ export function mountShopView(root: HTMLElement, run: RunState, onChange: () => 
       return;
     }
     const id = shop.offers[i];
-    const list = run.relics.map((r, k) => `<button type="button" class="opcion" data-k="${k}">${glyphSvg(RELICS[r].glyph)}<span>${escapeText(RELICS[r].name)}</span><small>+${sellValue(r)} de oro</small></button>`).join('');
-    const sheet = openSheet(`<h2>Mesa llena</h2><p>Para añadir ${escapeText(RELICS[id].name)}, vende uno de tus reactivos.</p><div class="opciones">${list}</div><div class="acciones"><button type="button" class="boton secundario" data-cerrar>Cancelar</button></div>`, { label: 'Elegir reactivo que sustituir' });
+    const price = priceOf(id);
+    const list = run.relics.map((r, k) => `<button type="button" class="opcion" data-k="${k}" ${run.gold + sellValue(r) < price ? 'disabled' : ''}>${glyphSvg(RELICS[r].glyph)}<span>${escapeText(RELICS[r].name)}</span><small>+${sellValue(r)} de oro</small></button>`).join('');
+    const sheet = openSheet(`<h2>Mesa llena</h2><p>Para añadir ${escapeText(RELICS[id].name)}, vende uno de tus reactivos. Lo que obtengas se descuenta del precio.</p><div class="opciones">${list}</div><div class="acciones"><button type="button" class="boton secundario" data-cerrar>Cancelar</button></div>`, { label: 'Elegir reactivo que sustituir' });
     sheet.el.addEventListener('click', (ev) => {
       const t = ev.target as HTMLElement;
       if (t.closest('[data-cerrar]')) { sheet.close(); return; }
-      const o = t.closest<HTMLElement>('[data-k]');
+      const o = t.closest<HTMLButtonElement>('[data-k]');
+      if (o?.disabled) return;
       if (o && buyRelic(run, i, Number(o.dataset.k))) { sfx.monedas(); sheet.close(); onChange(); }
     });
   });

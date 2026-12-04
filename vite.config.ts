@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vitest/config';
 
@@ -23,7 +23,7 @@ const CACHE = 'transmuta-${version}';
 const FONTS = 'transmuta-fuentes';
 const FILES = ${JSON.stringify(files)};
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== FONTS).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -55,7 +55,11 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_opts, bundle) {
       const files = ['./', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...publicFiles()];
-      const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10);
+      // La versión depende del contenido, no solo de los nombres: si cambia el icono, cambia la caché.
+      const h = createHash('sha1').update(files.join('|'));
+      for (const f of Object.values(bundle)) h.update(f.type === 'chunk' ? f.code : f.source);
+      for (const f of publicFiles()) h.update(readFileSync(join(__dirname, 'public', f)));
+      const version = h.digest('hex').slice(0, 10);
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: swSource(version, files) });
     },
   };

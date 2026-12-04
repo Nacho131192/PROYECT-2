@@ -21,6 +21,18 @@ test('guardar y cargar devuelve el mismo estado, con las mismas ofertas', () => 
   expect(loaded.shop!.offers).toEqual(run.shop!.offers);
 });
 
+test('una partida guardada con el tablero dañado devuelve null', () => {
+  const run = newRun(5);
+  saveRun({ ...run, board: { ...run.board!, cells: run.board!.cells.slice(0, 3) } });
+  expect(loadRun()).toBeNull();
+  saveRun({ ...run, relics: 'nada' as unknown as typeof run.relics });
+  expect(loadRun()).toBeNull();
+  saveRun({ ...run, gold: Number.NaN });
+  expect(loadRun()).toBeNull();
+  saveRun({ ...run, phase: 'tienda', shop: null });
+  expect(loadRun()).toBeNull();
+});
+
 test('un JSON corrupto o de otra versión devuelve null', () => {
   localStorage.setItem('transmuta-partida-v1', '{roto');
   expect(loadRun()).toBeNull();

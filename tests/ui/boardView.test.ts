@@ -44,6 +44,21 @@ beforeEach(() => {
   mountBoardView(root, ctx());
 });
 
+describe('teclado', () => {
+  test('con una ventana abierta, las teclas no tocan el tablero', () => {
+    const empty = board.cells.findIndex((v) => v === null);
+    cell(empty).click();
+    const veil = document.createElement('div');
+    veil.className = 'velo';
+    document.body.appendChild(veil);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: String(SOL[empty] + 1) }));
+    expect(board.cells[empty]).toBeNull();
+    veil.remove();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: String(SOL[empty] + 1) }));
+    expect(board.cells[empty]).toBe(SOL[empty]);
+  });
+});
+
 describe('pantalla del tablero', () => {
   test('pinta 16 casillas en 4×4', () => {
     expect(root.querySelectorAll('[role="gridcell"]')).toHaveLength(16);

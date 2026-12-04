@@ -389,6 +389,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
 
   const onKey = (e: KeyboardEvent) => {
     if (finished || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (document.querySelector('.velo')) return; // hay una ventana abierta encima
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     const cur = selected ?? 0;

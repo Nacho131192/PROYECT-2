@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  buyRelic, continueAfterResult, finishBoard, leaveShop, newRun, applyPlace, repair, reroll, sellRelic,
+  buyRelic, canAfford, priceOf, sellValue, continueAfterResult, finishBoard, leaveShop, newRun, applyPlace, repair, reroll, sellRelic,
   startBoard, useSaturnEye, useQuintessence, boardNumber, type RunState,
 } from '../../src/core/run';
 import { TARGETS } from '../../src/config/balance';
@@ -134,6 +134,28 @@ describe('tienda', () => {
     sellRelic(run, 0);
     expect(run.gold).toBe(99 + 2);
     expect(buyRelic(run, 0)).toBe(false);
+  });
+
+  test('con la mesa llena, lo que se obtiene al vender cuenta para pagar', () => {
+    const run = inShop();
+    run.relics = ['sal-de-piedra', 'brasa-viva', 'rocio-del-alba', 'cuarzo-angular', 'ouroboros'];
+    run.shop!.offers = ['bolsa-del-gremio', 'vapor-diagonal', 'pacto-volatil'];
+    const price = priceOf('bolsa-del-gremio');
+    run.gold = price - sellValue('ouroboros');
+    expect(canAfford(run, 0)).toBe(true);
+    expect(buyRelic(run, 0, 4)).toBe(true);
+    expect(run.gold).toBe(0);
+  });
+
+  test('con la mesa llena, si la venta no alcanza, no se compra ni se vende', () => {
+    const run = inShop();
+    run.relics = ['sal-de-piedra', 'brasa-viva', 'rocio-del-alba', 'cuarzo-angular', 'ouroboros'];
+    run.shop!.offers = ['bolsa-del-gremio', 'vapor-diagonal', 'pacto-volatil'];
+    run.gold = 0;
+    const before = [...run.relics];
+    expect(buyRelic(run, 0, 0)).toBe(false);
+    expect(run.relics).toEqual(before);
+    expect(run.gold).toBe(0);
   });
 
   test('sin oro suficiente no se compra', () => {

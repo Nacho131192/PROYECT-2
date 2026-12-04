@@ -209,15 +209,24 @@ export function openShop(run: RunState): void {
 export const priceOf = (id: RelicId) => PRICES[RELICS[id].rarity];
 export const sellValue = (id: RelicId) => Math.floor(priceOf(id) / 2);
 
+/** Si se puede pagar una oferta. Con la mesa llena cuenta lo que da vender el reactivo más valioso. */
+export function canAfford(run: RunState, offerIndex: number): boolean {
+  const id = run.shop?.offers[offerIndex];
+  if (!id) return false;
+  const best = run.relics.length >= SLOTS ? Math.max(0, ...run.relics.map(sellValue)) : 0;
+  return run.gold + best >= priceOf(id);
+}
+
 export function buyRelic(run: RunState, offerIndex: number, replaceIndex?: number): boolean {
   const shop = run.shop;
   if (run.phase !== 'tienda' || !shop || shop.sold[offerIndex]) return false;
   const id = shop.offers[offerIndex];
-  if (!id || run.gold < priceOf(id)) return false;
+  if (!id) return false;
   if (run.relics.length >= SLOTS) {
-    if (replaceIndex === undefined || !run.relics[replaceIndex]) return false;
-    sellRelic(run, replaceIndex);
-  }
+    const old = replaceIndex === undefined ? undefined : run.relics[replaceIndex];
+    if (!old || run.gold + sellValue(old) < priceOf(id)) return false;
+    sellRelic(run, replaceIndex!);
+  } else if (run.gold < priceOf(id)) return false;
   run.gold -= priceOf(id);
   run.relics.push(id);
   shop.sold[offerIndex] = true;

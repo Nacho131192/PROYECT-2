@@ -188,6 +188,19 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
     tutorial = null;
     root.innerHTML = '';
     window.scrollTo?.(0, 0);
+    try {
+      renderPhase();
+    } catch (err) {
+      // Partida guardada que no se puede mostrar: se descarta y se vuelve al inicio.
+      console.error('Partida guardada dañada', err);
+      clearRun();
+      hasSaved = false;
+      run = newRun(randomSeed());
+      showHome();
+    }
+  }
+
+  function renderPhase() {
     switch (run.phase) {
       case 'tablero': renderBoard(); break;
       case 'resultado': mountResultView(root, run, () => { continueAfterResult(run); save(); render(); }); break;
