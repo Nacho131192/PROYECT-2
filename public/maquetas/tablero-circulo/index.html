@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Transmuta: tablero del círculo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE ocasión: juego premium nocturno, místico pero legible
+   IDEA el tablero como pieza del círculo de transmutación: oro grabado sobre noche índigo
+   PICTURE tres móviles con la pantalla de juego completa, jugables, uno por versión
+   COLOUR noche #0b0a14 e índigo #1f1a3a; oro #e8c170; violeta tenue #9a90b8; gemas con su color
+   TYPE Cinzel para rótulos + Alegreya Sans para texto
+   LAYOUT título y nota arriba; tres móviles en fila en escritorio, apilados en el móvil; debajo, comparación */
+:root{color-scheme:dark;--oro:#e8c170;--oro2:#f0cf85;--noche:#0b0a14;--indigo:#1f1a3a;--violeta:#9a90b8;--marfil:#efe6d2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(ellipse 80% 50% at 50% 0%,#221c40,#0b0a14 70%) fixed,#0b0a14;color:var(--marfil);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.03em;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.cab h1{font-size:clamp(30px,4.4vw,46px);color:var(--oro)}
+.cab p{margin:8px 0 0;color:#c8bfdc;max-width:70ch}
+.fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px;align-items:start}
+.version h2{font-size:20px;color:var(--oro);text-align:center}
+.version>p{margin:4px auto 12px;color:#c8bfdc;font-size:15px;text-align:center;max-width:36ch;min-height:4.7em}
+@media(max-width:1060px){.fila{grid-template-columns:minmax(0,1fr)}.version>p{min-height:0}}
+
+/* Móvil */
+.movil{width:370px;max-width:100%;margin:0 auto;border-radius:44px;padding:9px;background:linear-gradient(145deg,#3a3842,#111016);box-shadow:0 40px 80px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06)}
+.pant{position:relative;border-radius:36px;overflow:hidden;padding:40px 12px 14px;display:flex;flex-direction:column;isolation:isolate;
+  background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(232,193,112,.16),transparent 70%),radial-gradient(ellipse 90% 60% at 50% 45%,#1f1a3a,#0b0a14 75%)}
+.isla{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;height:23px;border-radius:14px;background:#000}
+.motas{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nivel small{display:block;font-size:12px;color:var(--violeta)}
+.nivel b{font:700 16px "Cinzel",serif;color:var(--oro);letter-spacing:.03em}
+.datos{display:flex;align-items:center;gap:6px}
+.frascos{display:flex;gap:1px;color:var(--oro)}
+.frascos svg{width:15px;height:18px}
+.oro{display:flex;align-items:center;gap:3px;font-weight:800;color:var(--oro2);font-size:15px}
+.oro svg{width:17px;height:17px}
+.menu{width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;background:none;box-shadow:inset 0 0 0 1px rgba(232,193,112,.5);color:var(--oro)}
+.menu svg{width:18px;height:18px}
+.esencia{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+.esencia span{font-size:13px;color:var(--violeta)}
+.esencia b{font:700 26px/1 "Cinzel",serif;color:#fff4dc;font-variant-numeric:tabular-nums}
+.esencia .racha{margin-left:auto;font:700 12px "Cinzel",serif;letter-spacing:.04em;padding:4px 10px;border-radius:99px;background:linear-gradient(#f0cf85,#c8953f);color:#1a1326;box-shadow:0 0 14px rgba(232,193,112,.5)}
+.medidor{height:6px;border-radius:6px;margin-top:8px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(232,193,112,.25);overflow:hidden}
+.medidor i{display:block;height:100%;width:51%;background:linear-gradient(90deg,#c8953f,#fff0c0);box-shadow:0 0 10px rgba(232,193,112,.8)}
+.ranuras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.ranura{aspect-ratio:1;max-height:50px;border-radius:50%;display:grid;place-items:center;color:var(--oro);box-shadow:inset 0 0 0 1px rgba(232,193,112,.3)}
+.ranura.llena{box-shadow:inset 0 0 0 1.5px var(--oro),0 0 12px rgba(232,193,112,.25);background:radial-gradient(circle,rgba(232,193,112,.16),transparent 70%)}
+.ranura svg{width:52%;height:52%}
+.pista{min-height:36px;display:grid;place-items:center;text-align:center;font-size:14px;color:#c8bfdc;margin-top:6px}
+.pista.reac{font:700 14px "Cinzel",serif;letter-spacing:.04em;color:var(--oro);text-shadow:0 0 12px rgba(232,193,112,.6)}
+.bandeja{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:4px}
+.ing{aspect-ratio:1;border:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a2350,#120f22);box-shadow:inset 0 0 0 1.5px rgba(232,193,112,.65),0 4px 8px rgba(0,0,0,.5)}
+.ing svg{width:64%;height:64%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.ing.notas{color:var(--oro)}
+.ing.notas svg{width:46%;height:46%}
+.ing:active{transform:scale(.92)}
+
+/* Tablero común */
+.tab{position:relative;margin-top:12px}
+.rejilla{display:grid;aspect-ratio:1}
+.c{position:relative;display:grid;place-items:center;cursor:pointer}
+.c>svg{width:74%;height:74%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.65))}
+.c.cae>svg{animation:cae .5s cubic-bezier(.25,1.5,.5,1)}
+@keyframes cae{from{transform:translateY(-30%) scale(.4);opacity:0}}
+.c.mal{animation:mal .45s}
+@keyframes mal{25%{transform:translateX(-4px)}75%{transform:translateX(3px)}}
+
+/* ===== V1 · Noche y oro ===== */
+.v1 .tab{padding:12px;border-radius:18px;background:linear-gradient(#141027,#0d0b19);box-shadow:inset 0 0 0 1px rgba(232,193,112,.9),inset 0 0 0 5px #0d0b19,inset 0 0 0 6px rgba(232,193,112,.4),0 20px 40px rgba(0,0,0,.6)}
+.v1 .orn{position:absolute;width:26px;height:26px;color:var(--oro);pointer-events:none}
+.v1 .rejilla{gap:3px}
+.v1 .c{border-radius:50%;background:radial-gradient(circle at 50% 45%,#0b0a14 55%,#191433 100%);box-shadow:inset 0 0 0 1px rgba(232,193,112,.28)}
+.v1 .c.fija{box-shadow:inset 0 0 0 1.5px var(--oro),0 0 8px rgba(232,193,112,.3)}
+.v1 .c.guia{background:radial-gradient(circle,#2a2250 40%,#191433)}
+.v1 .c.sel{box-shadow:inset 0 0 0 2px var(--oro2),0 0 14px rgba(232,193,112,.8);background:radial-gradient(circle,rgba(232,193,112,.25),#191433 75%)}
+.v1 .sep{align-self:center;justify-self:stretch;height:1px;margin:0 -3px;background:linear-gradient(90deg,transparent,var(--oro) 6%,var(--oro) 94%,transparent);pointer-events:none;opacity:.85}
+.v1 .sep.v{width:1px;height:auto;align-self:stretch;justify-self:center;margin:-3px 0;background:linear-gradient(transparent,var(--oro) 6%,var(--oro) 94%,transparent)}
+
+/* ===== V2 · Obsidiana grabada ===== */
+.v2 .tab{padding:10px;border-radius:16px;
+  background:linear-gradient(135deg,#f6dc9a,#c8953f 30%,#6b4a18 62%,#e8c170);
+  box-shadow:0 18px 36px rgba(0,0,0,.65),inset 0 1px 0 #fff2c8}
+.v2 .piedra{border-radius:9px;padding:6px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .8  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,#1a1630,#07060d);
+  box-shadow:inset 0 4px 14px rgba(0,0,0,.85)}
+.v2 .rejilla{gap:4px}
+.v2 .c{border-radius:18%;background:linear-gradient(160deg,#0a0912,#171329);box-shadow:inset 0 3px 6px rgba(0,0,0,.9),inset 0 -1px 0 rgba(180,160,255,.12)}
+.v2 .c.fija::after{content:"";position:absolute;inset:9%;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(232,193,112,.85)}
+.v2 .c.guia{background:linear-gradient(160deg,#16122a,#241e44)}
+.v2 .c.sel{box-shadow:inset 0 3px 6px rgba(0,0,0,.9),inset 0 0 0 2px var(--oro2),0 0 12px rgba(232,193,112,.7)}
+
+/* ===== V3 · Círculo bajo el tablero ===== */
+.v3 .tab{padding:22px}
+.v3 .fondo-c{position:absolute;inset:-6px;z-index:0;pointer-events:none}
+.v3 .fondo-c .gira{transform-origin:50% 50%;transform-box:fill-box;animation:gira 80s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.v3 .rejilla{position:relative;z-index:1;gap:4px}
+.v3 .c{border-radius:10px;background:rgba(18,15,34,.72);backdrop-filter:blur(2px);box-shadow:inset 0 0 0 1px rgba(232,193,112,.32)}
+.v3 .c.fija{background:rgba(40,32,72,.8);box-shadow:inset 0 0 0 1px rgba(232,193,112,.75)}
+.v3 .c.guia{background:rgba(48,40,90,.75)}
+.v3 .c.sel{box-shadow:inset 0 0 0 2px var(--oro2),0 0 14px rgba(232,193,112,.75)}
+
+/* Comparación */
+.notas{border-top:1px solid rgba(232,193,112,.2)}
+.notas h2{font-size:clamp(24px,3vw,32px);color:var(--oro)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.tarjeta{padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(232,193,112,.25)}
+.tarjeta.reco{box-shadow:inset 0 0 0 1.5px var(--oro),0 0 24px rgba(232,193,112,.15)}
+.tarjeta h3{font-size:17px;color:var(--oro)}
+.tarjeta p{margin:6px 0 0;font-size:15.5px;color:#c8bfdc}
+.sello{display:inline-block;font-size:12px;font-weight:800;color:#1a1326;background:var(--oro);border-radius:99px;padding:1px 9px;margin-bottom:4px}
+.alcance{margin-top:18px;color:#c8bfdc;max-width:80ch}
+.alcance b{color:var(--marfil)}
+@media(max-width:900px){.tres{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<section class="band cab">
+  <div class="wrap">
+    <h1>El tablero en el círculo</h1>
+    <p>Tres versiones de la pantalla de juego en el estilo del círculo de transmutación: noche índigo, líneas de oro y las mismas gemas. Los tres tableros se pueden jugar: toca una casilla vacía y elige la gema.</p>
+    <div class="fila" id="fila"></div>
+  </div>
+</section>
+<section class="band notas">
+  <div class="wrap">
+    <h2>Cuál elegir</h2>
+    <div class="tres">
+      <div class="tarjeta reco"><span class="sello">Mi recomendación</span><h3>1 · Noche y oro</h3><p>La que más se parece a la portada del círculo: huecos redondos grabados y doble filete de oro. Muy limpia; las gemas destacan como en ninguna otra. Riesgo: tan sobria que pierde el «objeto físico» del taller.</p></div>
+      <div class="tarjeta"><h3>2 · Obsidiana grabada</h3><p>Conserva la sensación de objeto: losa de piedra oscura con marco de oro macizo, como la mesa tallada pero en otro material. La más rica, aunque la más pesada a la vista.</p></div>
+      <div class="tarjeta"><h3>3 · Círculo bajo el tablero</h3><p>El círculo de transmutación gira despacio detrás de casillas de cristal ahumado. La más espectacular y la más fiel a la portada; puede distraer en partidas largas y cuesta algo más de batería.</p></div>
+    </div>
+    <p class="alcance"><b>Qué cambiaría en el juego, elijas la que elijas:</b> paleta de todo el juego a noche y oro (marcadores, bandeja redonda, tienda, cartas, resultado, menús), rótulos en Cinzel, ascuas convertidas en motas doradas, y la portada, carga, ajustes, estadísticas y créditos de la maqueta C. Las gemas, los sonidos y la lógica no cambian.</p>
+  </div>
+</section>
+<script>
+{
+/* ---------- color ---------- */
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const toHex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const shade = (h, t) => { const c = hex(h); return toHex(c.map((v) => (t >= 0 ? v + (255 - v) * t : v * (1 + t)))); };
+
+/* ---------- gemas talladas ---------- */
+const ING = [
+  { n: 'Fuego', corte: 'Rubí triangular', base: '#e0302a', nota: 1046.5 },
+  { n: 'Agua', corte: 'Zafiro en lágrima', base: '#2a78de', nota: 1174.7 },
+  { n: 'Aire', corte: 'Citrino hexagonal', base: '#f2cf3f', nota: 1318.5 },
+  { n: 'Tierra', corte: 'Esmeralda escalonada', base: '#157a40', nota: 1568.0 },
+  { n: 'Sal', corte: 'Perla', base: '#efe8df', nota: 1760.0 },
+  { n: 'Azufre', corte: 'Ámbar en rombo', base: '#ff7410', nota: 2093.0 },
+];
+const SYM = [
+  'M50 14L86 78H14Z', 'M14 22H86L50 86Z', 'M50 14L86 78H14Z M10 58H90', 'M14 22H86L50 86Z M10 42H90',
+  'M50 16A34 34 0 1 1 49.9 16Z M14 50H86', 'M50 8L76 50H24Z M50 50V94 M32 72H68',
+];
+const teardrop = () => {
+  const pts = [];
+  for (let k = 0; k < 18; k++) {
+    const t = (k / 18) * Math.PI * 2;
+    pts.push([50 + 37 * Math.sin(t) * Math.sin(t / 2), 7 + 86 * (1 - Math.cos(t)) / 2]);
+  }
+  return pts;
+};
+const SHAPES = [
+  { pts: [[50, 7], [94, 85], [6, 85]], c: [50, 60], rings: [0.74, 0.46], star: true, glow: '#ffc25a' },
+  { pts: teardrop(), c: [50, 60], rings: [0.55] },
+  { pts: Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 3; return [50 + 44 * Math.cos(a), 51 + 44 * Math.sin(a)]; }), c: [50, 51], rings: [0.55] },
+  { pts: [[27, 10], [73, 10], [90, 27], [90, 73], [73, 90], [27, 90], [10, 73], [10, 27]], c: [50, 50], rings: [0.78, 0.55] },
+  null,
+  { pts: [[50, 4], [92, 50], [50, 96], [8, 50]], c: [50, 50], rings: [0.48], glow: '#ffe08a' },
+];
+const LIGHT = -2.3; // luz desde arriba a la izquierda
+function gemSvg(i, uid) {
+  const g = ING[i], b = g.base;
+  // Símbolo grabado: surco oscuro ancho + halo + filo de luz, para que se lea a tamaño pequeño.
+  const SC = 0.32, [sx, sy] = SHAPES[i] ? SHAPES[i].c : [50, 50];
+  const sp = (stroke, op, w, dx = 0, dy = 0) => `<path d="${SYM[i]}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" transform="translate(${dx} ${dy})"/>`;
+  const sym = `<g transform="translate(${sx - 50 * SC} ${sy - 50 * SC}) scale(${SC})">${sp(shade(b, 0.6), '.35', 4.6)}${sp(shade(b, -0.75), '.95', 3)}${sp('#fff', '.9', 1.1, 2.2, 3)}</g>`;
+  if (!SHAPES[i]) {
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="${g.n}"><defs>
+      <radialGradient id="p${uid}" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe8df"/><stop offset=".85" stop-color="#b9aeb8"/><stop offset="1" stop-color="#8d8294"/></radialGradient>
+      <linearGradient id="i${uid}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd6f0" stop-opacity=".0"/><stop offset=".4" stop-color="#d6f0ff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff2c8" stop-opacity=".35"/><stop offset="1" stop-color="#ffd6f0" stop-opacity="0"/></linearGradient></defs>
+      <circle cx="50" cy="50" r="40" fill="url(#p${uid})"/><circle cx="50" cy="50" r="40" fill="url(#i${uid})"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#6f6574" stroke-opacity=".5" stroke-width="1.5"/>
+      ${sym}<ellipse cx="36" cy="32" rx="11" ry="7" fill="#fff" opacity=".85" transform="rotate(-30 36 32)"/><circle cx="62" cy="70" r="3" fill="#fff" opacity=".35"/></svg>`;
+  }
+  const S = SHAPES[i], [cx, cy] = S.c, n = S.pts.length;
+  const ring = (s) => S.pts.map(([x, y]) => [cx + (x - cx) * s, cy + (y - cy) * s]);
+  const levels = [S.pts, ...S.rings.map(ring)];
+  let facets = '';
+  for (let L = 0; L < levels.length - 1; L++) {
+    const A = levels[L], B = levels[L + 1];
+    for (let k = 0; k < n; k++) {
+      const k2 = (k + 1) % n;
+      const mx = (A[k][0] + A[k2][0]) / 2, my = (A[k][1] + A[k2][1]) / 2;
+      const ang = Math.atan2(my - cy, mx - cx);
+      const light = Math.cos(ang - LIGHT);
+      const tone = shade(b, light * 0.42 - 0.12 - L * 0.04);
+      facets += `<path d="M${A[k]} L${A[k2]} L${B[k2]} L${B[k]}Z" fill="${tone}"/>`;
+    }
+  }
+  const table = levels[levels.length - 1];
+  const outline = S.pts.map((p) => p.join(',')).join(' ');
+  const hl = table.slice(0, Math.max(2, Math.floor(n / 3)));
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${g.n}"><defs>
+    <linearGradient id="t${uid}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${shade(b, 0.55)}"/><stop offset=".5" stop-color="${shade(b, 0.1)}"/><stop offset="1" stop-color="${shade(b, -0.25)}"/></linearGradient>${S.glow ? `<radialGradient id="b${uid}"><stop offset="0" stop-color="#fff6d8"/><stop offset=".4" stop-color="${S.glow}" stop-opacity=".85"/><stop offset="1" stop-color="${S.glow}" stop-opacity="0"/></radialGradient>` : ''}</defs>
+    <polygon points="${outline}" fill="${shade(b, -0.35)}"/>
+    ${facets}
+    <polygon points="${table.map((p) => p.join(',')).join(' ')}" fill="url(#t${uid})"/>
+    ${S.star ? table.map((a, k) => { const b2 = table[(k + 1) % n], m = [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2]; return `<polygon points="${[a, m, S.c].join(' ')}" fill="#fff" fill-opacity=".3"/><polygon points="${[m, b2, S.c].join(' ')}" fill="#000" fill-opacity=".26"/>`; }).join('') : ''}
+    ${S.glow ? `<circle cx="${cx}" cy="${cy}" r="${(table.reduce((s2, [x, y]) => s2 + Math.hypot(x - cx, y - cy), 0) / n) * 1.05}" fill="url(#b${uid})"/>` : ''}
+    ${sym}
+    <polyline points="${hl.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+    <polygon points="${outline}" fill="none" stroke="${shade(b, -0.65)}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M${S.pts[0][0] - 1} ${S.pts[0][1] + 6}l-3 7" stroke="#fff" stroke-opacity=".9" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+}
+let uidc = 0;
+const gem = (i) => gemSvg(i, 'g' + uidc++);
+
+
+const N = 6;
+const SOL = [0,1,2,3,4,5, 3,4,5,0,1,2, 1,2,0,4,5,3, 4,5,3,1,2,0, 2,0,1,5,3,4, 5,3,4,2,0,1];
+const FIJAS = new Set([0,4,7,11,13,16,20,22,25,29,31,34]);
+const PUESTAS = new Set([2,9,14,19,27,32,35,8,24]);
+const region = (i) => Math.floor(Math.floor(i / N) / 2) * 2 + Math.floor((i % N) / 3);
+const pares = (i) => SOL.map((_, j) => j).filter((j) => j !== i && (Math.floor(j / N) === Math.floor(i / N) || j % N === i % N || region(j) === region(i)));
+const ico = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const FRASCO = 'M12 4h8 M13 4v8L6 24a3 3 0 0 0 3 4h14a3 3 0 0 0 3-4l-7-12V4';
+const frascos = () => Array.from({ length: 5 }, (_, k) => `<svg viewBox="0 0 32 32">${k < 4 ? '<path d="M8.2 20h15.6l2.1 3.8a2.6 2.6 0 0 1-2.3 3.9H8.4a2.6 2.6 0 0 1-2.3-3.9z" fill="#e8c170"/>' : ''}<path d="${FRASCO}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${k < 4 ? 1 : 0.35}"/></svg>`).join('');
+const GLI = ['M16 29c-5.5 0-9-3.6-9-8.6 0-6 5.5-8.4 5-15.4 3.6 2.4 5.2 5.6 5.2 8.8 1.8-.8 3-2.6 3.2-4.6 3 3 4.6 6.8 4.6 11.2 0 5-3.5 8.6-9 8.6z', 'M4 15h24 M6.5 15c0 7 4.2 11.5 9.5 11.5S25.5 22 25.5 15 M18 12.5l8.5-8.5 M11 28h10'];
+let nid = 0;
+
+function motas() {
+  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  return `<svg class="motas" viewBox="0 0 370 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 28 }, () => `<circle cx="${(r() * 370).toFixed(0)}" cy="${(r() * 800).toFixed(0)}" r="${(0.5 + r() * 1.3).toFixed(1)}" fill="#f0cf85" opacity="${(0.15 + r() * 0.45).toFixed(2)}"/>`).join('')}</svg>`;
+}
+function circuloFondo() {
+  const u = 'f' + nid++, R = 150, c = 160;
+  const pts = [0, 1, 2, 3, 4, 5].map((k) => { const a = -Math.PI / 2 + k * Math.PI / 3; return [c + R * Math.cos(a), c + R * Math.sin(a)]; });
+  const tri = (ks) => `M${ks.map((k) => pts[k].map((v) => v.toFixed(1)).join(' ')).join('L')}Z`;
+  const ticks = Array.from({ length: 72 }, (_, k) => { const a = k * Math.PI / 36, r2 = k % 6 ? 154 : 148; return `M${(c + 158 * Math.cos(a)).toFixed(1)} ${(c + 158 * Math.sin(a)).toFixed(1)}L${(c + r2 * Math.cos(a)).toFixed(1)} ${(c + r2 * Math.sin(a)).toFixed(1)}`; }).join('');
+  return `<svg class="fondo-c" viewBox="0 0 320 320" aria-hidden="true"><defs><radialGradient id="h${u}"><stop offset="0" stop-color="#e8c170" stop-opacity=".22"/><stop offset="1" stop-color="#e8c170" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="160" cy="160" r="150" fill="url(#h${u})"/>
+    <g class="gira" fill="none" stroke="#e8c170" stroke-linecap="round" opacity=".75"><circle cx="160" cy="160" r="158" stroke-width="1.4"/><path d="${ticks}" stroke-width="1"/><circle cx="160" cy="160" r="${R}" stroke-width="1"/><path d="${tri([0, 2, 4])}" stroke-width="1.2"/><path d="${tri([1, 3, 5])}" stroke-width="1.2"/><circle cx="160" cy="160" r="75" stroke-width="1"/></g></svg>`;
+}
+const esquina = '<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 24V6a4 4 0 0 1 4-4h18"/><circle cx="9" cy="9" r="3.2"/><path d="M9 2v3M2 9h3"/></svg>';
+
+const VERS = [
+  { cls: 'v1', nombre: '1 · Noche y oro', texto: 'Huecos redondos grabados, doble filete de oro y líneas de oro entre regiones.' },
+  { cls: 'v2', nombre: '2 · Obsidiana grabada', texto: 'Losa de piedra oscura con huecos tallados y marco de oro macizo: la mesa tallada en otro material.' },
+  { cls: 'v3', nombre: '3 · Círculo bajo el tablero', texto: 'El círculo de transmutación gira detrás de casillas de cristal ahumado.' },
+];
+
+function tablero(v) {
+  const pos = (i) => { const r = Math.floor(i / N), c = i % N; return `grid-column:${c + 1 + Math.floor(c / 3)};grid-row:${r + 1 + Math.floor(r / 2)}`; };
+  const celdas = SOL.map((_, i) => `<div class="c${FIJAS.has(i) ? ' fija' : ''}" data-i="${i}" role="gridcell" style="${pos(i)}"></div>`).join('');
+  let extra = '';
+  if (v.cls === 'v1') {
+    extra = [['left:2px;top:2px', 0], ['right:2px;top:2px', 90], ['right:2px;bottom:2px', 180], ['left:2px;bottom:2px', 270]].map(([p, r]) => `<span class="orn" style="${p};transform:rotate(${r}deg)">${esquina}</span>`).join('')
+      ;
+    const seps = '<i class="sep h" style="grid-column:1/-1;grid-row:3"></i><i class="sep h" style="grid-column:1/-1;grid-row:6"></i><i class="sep v" style="grid-row:1/-1;grid-column:4"></i>';
+    return `<div class="tab">${extra}<div class="rejilla" role="grid" style="grid-template-columns:repeat(3,minmax(0,1fr)) 8px repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr)) 8px repeat(2,minmax(0,1fr)) 8px repeat(2,minmax(0,1fr))">${seps}${celdas}</div></div>`;
+  }
+  if (v.cls === 'v2') return `<div class="tab"><div class="piedra"><div class="rejilla" role="grid" style="grid-template-columns:repeat(3,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr)) 6px repeat(2,minmax(0,1fr)) 6px repeat(2,minmax(0,1fr))">${celdas}</div></div></div>`;
+  return `<div class="tab">${circuloFondo()}<div class="rejilla" role="grid" style="grid-template-columns:repeat(3,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr)) 6px repeat(2,minmax(0,1fr)) 6px repeat(2,minmax(0,1fr))">${celdas}</div></div>`;
+}
+
+function movil(v) {
+  return `<div class="version"><h2>${v.nombre}</h2><p>${v.texto}</p>
+  <div class="movil ${v.cls}"><div class="pant">${motas()}<div class="isla"></div>
+    <div class="hud"><div class="nivel"><small>Círculo II · Albedo</small><b>Tablero 2 de 3</b></div>
+      <div class="datos"><span class="frascos" role="img" aria-label="Estabilidad 4 de 5">${frascos()}</span><span class="oro">${ico('M16 4a12 12 0 1 1 0 24 12 12 0 0 1 0-24z M16 9.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z')}12</span><button class="menu" aria-label="Menú">${ico('M6 9h20M6 16h20M6 23h20')}</button></div></div>
+    <div class="esencia"><span>Esencia</span><b class="ess">2.340</b><span>/ 4.590</span><span class="racha">Racha ×3</span></div>
+    <div class="medidor"><i></i></div>
+    <div class="ranuras">${[0, 1, 2, 3, 4].map((k) => `<span class="ranura${k < 2 ? ' llena' : ''}">${k < 2 ? ico(GLI[k]) : ''}</span>`).join('')}</div>
+    ${tablero(v)}
+    <p class="pista">Toca una casilla vacía.</p>
+    <div class="bandeja">${[0, 1, 2, 3, 4, 5].map((k) => `<button class="ing" data-ing="${k}" aria-label="${ING[k].n}">${gem(k)}</button>`).join('')}<button class="ing notas" aria-label="Notas">${ico('M5 27l2-7L21 6l5 5-14 14z M18 9l5 5')}</button></div>
+  </div></div></div>`;
+}
+
+const fila = document.getElementById('fila');
+fila.innerHTML = VERS.map(movil).join('');
+fila.querySelectorAll('.movil').forEach((m) => {
+  const celdas = [...m.querySelectorAll('.c')];
+  const pista = m.querySelector('.pista');
+  const puesto = SOL.map((_, i) => FIJAS.has(i) || PUESTAS.has(i));
+  let sel = null;
+  const pinta = () => {
+    const guia = sel === null ? [] : pares(sel);
+    celdas.forEach((c, i) => {
+      c.classList.toggle('sel', i === sel);
+      c.classList.toggle('guia', guia.includes(i));
+      if (puesto[i] && !c.firstChild) c.innerHTML = gem(SOL[i]);
+    });
+    if (sel === null) { pista.textContent = 'Toca una casilla vacía.'; pista.className = 'pista'; return; }
+    const grupos = [SOL.map((_, j) => j).filter((j) => Math.floor(j / N) === Math.floor(sel / N)), SOL.map((_, j) => j).filter((j) => j % N === sel % N), SOL.map((_, j) => j).filter((j) => region(j) === region(sel))];
+    const cierra = grupos.filter((g) => g.every((j) => j === sel || puesto[j])).length;
+    pista.className = 'pista' + (cierra >= 2 ? ' reac' : '');
+    pista.textContent = cierra >= 3 ? 'Triple reacción · ×3' : cierra === 2 ? 'Doble reacción · ×2' : cierra === 1 ? 'Cierra un grupo.' : 'Elige la gema.';
+  };
+  m.addEventListener('click', (e) => {
+    const c = e.target.closest('.c');
+    if (c) { const i = +c.dataset.i; sel = !puesto[i] && sel !== i ? i : null; pinta(); return; }
+    const b = e.target.closest('[data-ing]');
+    if (!b || sel === null) return;
+    const el = celdas[sel];
+    if (SOL[sel] !== +b.dataset.ing) { el.classList.remove('mal'); void el.offsetWidth; el.classList.add('mal'); return; }
+    puesto[sel] = true; el.innerHTML = gem(SOL[sel]); el.classList.add('cae'); sel = null; pinta();
+  });
+  pinta();
+});
+}
+</script>
+</body>
+</html>
