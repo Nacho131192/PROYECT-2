@@ -187,6 +187,9 @@ export function flaskSvg(full: boolean): string {
  * `.gira-inv` las anima el CSS de cada pantalla. Con `gems`, las seis gemas van en
  * los vértices; con `trace`, cada línea se dibuja al aparecer (pantalla de carga).
  */
+/** Círculo tenue que gira detrás de un emblema (resultado, jefe, final). */
+export const emblemBackdrop = () => `<span class="fondo-emb" aria-hidden="true">${transmutationCircleSvg()}</span>`;
+
 export function transmutationCircleSvg(opts: { gems?: boolean; trace?: boolean } = {}): string {
   const c = 160, R = 132;
   const pts = Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 3; return [c + R * Math.cos(a), c + R * Math.sin(a)] as Pt; });

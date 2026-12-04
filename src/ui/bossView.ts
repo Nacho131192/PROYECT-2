@@ -1,7 +1,7 @@
 import { BOSSES } from '../core/bosses';
 import { BOSS_ORDER, type RunState } from '../core/run';
 import type { BossId } from '../core/types';
-import { glyphSvg } from './art';
+import { emblemBackdrop, glyphSvg } from './art';
 import { escapeText } from './dom';
 import { ROMAN } from './hud';
 
@@ -14,7 +14,7 @@ export function mountBossView(root: HTMLElement, run: RunState, onStart: () => v
   <section class="pantalla pantalla-jefe jefe-${id}">
     <div class="jefe-centro">
       <p class="jefe-circulo">Círculo ${ROMAN[run.circle]} · Jefe</p>
-      <div class="emblema jefe">${glyphSvg(b.glyph, 1.2)}</div>
+      <div class="emblema jefe">${emblemBackdrop()}${glyphSvg(b.glyph, 1.2)}</div>
       <h1>${escapeText(b.name)}</h1>
       <p class="jefe-regla">${escapeText(b.text)}</p>
     </div>

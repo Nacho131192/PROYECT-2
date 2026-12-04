@@ -1,6 +1,6 @@
 import { RELICS } from '../core/relics';
 import type { RunState } from '../core/run';
-import { glyphSvg } from './art';
+import { glyphSvg, emblemBackdrop } from './art';
 import { countTo, escapeText, fmt } from './dom';
 
 export function mountEndView(root: HTMLElement, run: RunState, onNew: () => void): void {
@@ -9,7 +9,7 @@ export function mountEndView(root: HTMLElement, run: RunState, onNew: () => void
   root.innerHTML = `
   <section class="pantalla pantalla-final ${win ? 'victoria' : 'derrota'}">
     <div class="final-centro">
-      <div class="emblema grande">${glyphSvg(win ? 'corona' : 'grieta', 1.3)}</div>
+      <div class="emblema grande">${emblemBackdrop()}${glyphSvg(win ? 'corona' : 'grieta', 1.3)}</div>
       <h1>${win ? 'La Gran Obra está completa' : 'El caldero ha estallado'}</h1>
       <p class="final-sub">${win ? 'Has transmutado los tres círculos.' : 'La mezcla se volvió inestable. Otra vez será.'}</p>
       <p class="cifra-grande"><b class="fin-esencia">0</b><span>de esencia total</span></p>

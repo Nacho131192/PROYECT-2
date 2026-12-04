@@ -1,5 +1,5 @@
 import { boardNumber, type RunState } from '../core/run';
-import { glyphSvg } from './art';
+import { glyphSvg, emblemBackdrop } from './art';
 import { countTo, fmt } from './dom';
 import { circleLabel, miniHud } from './hud';
 
@@ -16,7 +16,7 @@ export function mountResultView(root: HTMLElement, run: RunState, onContinue: ()
   <section class="pantalla pantalla-resultado${r.reached ? ' logrado' : ' fallido'}">
     <header class="hud"><div class="nivel"><small>${circleLabel(run)}</small><b>Tablero ${(num % 3) + 1} de 3</b></div>${miniHud(run)}</header>
     <div class="resultado-centro">
-      <div class="emblema">${glyphSvg(r.reached ? 'caldero' : 'grieta', 1.4)}</div>
+      <div class="emblema">${emblemBackdrop()}${glyphSvg(r.reached ? 'caldero' : 'grieta', 1.4)}</div>
       <h1>${r.reached ? 'Tablero superado' : 'Objetivo no alcanzado'}</h1>
       <p class="cifra-grande"><b class="res-esencia">0</b><span>de esencia</span></p>
       <p class="objetivo-linea">Objetivo ${fmt(r.target)}${r.multiplier > 1 ? ` · Destilación Pura ×${String(r.multiplier).replace('.', ',')}` : ''}</p>

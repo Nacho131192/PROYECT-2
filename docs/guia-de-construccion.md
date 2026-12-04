@@ -4,7 +4,7 @@ Primera versión terminada el 4 de diciembre de 2026.
 
 **Para jugar:** https://nacho131192.github.io/PROYECT-2/
 
-**Resumen:** 91 pruebas automáticas, todas en verde (82 en la primera versión). Una partida completa de 9 tableros jugada de principio a fin en el navegador del móvil terminó sin errores ni desbordes de pantalla, a 60 fotogramas por segundo.
+**Resumen:** 94 pruebas automáticas, todas en verde (82 en la primera versión). Una partida completa de 9 tableros jugada de principio a fin en el navegador del móvil terminó sin errores ni desbordes de pantalla, a 60 fotogramas por segundo.
 
 Cada fase se subió a `main` y se publicó en GitHub Pages al terminar. Al final, un revisor independiente leyó todo el código y corregí lo importante que encontró.
 
@@ -156,6 +156,28 @@ Los cuatro fallos menores que dejó la revisión, cada uno con una prueba que pr
 - **Aviso en el primer jefe**: qué es un jefe y dónde se recuerda su regla durante el tablero.
 - **«Repetir el tutorial»** en el menú de pausa: vuelve a mostrar los tres avisos del tablero en ese momento, y los de la tienda y el jefe la próxima vez que se llegue a ellos.
 - Los avisos vistos se guardan en los ajustes del dispositivo.
+
+## Fase 8: estilo «círculo de transmutación» y menú de inicio
+
+Nacho eligió, entre tres maquetas (`public/maquetas/menu-inicio/` y `public/maquetas/tablero-circulo/`), el círculo de transmutación para el menú y la versión «círculo bajo el tablero» para el juego. Se aplicó a todo en tres entregas.
+
+**Hecho**
+1. **Paleta y tablero:**
+   - Toda la hoja de estilos pasa de madera y cobre a noche índigo y oro, con rótulos en Cinzel.
+   - El tablero flota sobre un círculo de transmutación que gira despacio y se ilumina con la racha. Las casillas son de cristal ahumado.
+   - La bandeja y las ranuras llevan aro de oro.
+   - Las ascuas pasan a motas doradas, y las velas y estantes, a círculos lejanos a los lados.
+2. **Menú de inicio** (`homeView.ts`):
+   - Carga: el círculo se traza y las gemas se encienden. Un toque la salta.
+   - Portada con el círculo y las seis gemas. Continuar indica el punto de la partida.
+   - Ajustes: sonido y vibración por separado, volumen, reducir animaciones, repetir el tutorial y borrar datos con confirmación. También se abren desde la pausa.
+   - Estadísticas (`transmuta-estadisticas-v1`): partidas, victorias, mejor racha, reacciones triples, tableros, errores, tiempo jugado, jefes vencidos e ingredientes colocados. Solo cuentan desde esta versión.
+   - Créditos con la versión (`src/config/version.ts`).
+3. **Resto de pantallas:** resultado, jefe y final llevan el círculo tenue detrás del emblema. Tienda, cartas, pausa y reglas usan la paleta nueva.
+
+**Cambios respecto al plan**
+- El círculo es el mismo dibujo en carga, portada, tablero, créditos, emblemas y fondos laterales (`transmutationCircleSvg` en `art.ts`).
+- Los ajustes antiguos se respetan: quien había silenciado «Sonido y vibración» conserva también la vibración silenciada.
 
 ## Lo que no está hecho
 
