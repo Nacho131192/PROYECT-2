@@ -313,7 +313,10 @@ const SHAPES = [
 const LIGHT = -2.3; // luz desde arriba a la izquierda
 function gemSvg(i, uid) {
   const g = ING[i], b = g.base;
-  const sym = `<g transform="translate(${(SHAPES[i] ? SHAPES[i].c : [50, 50]).map((v) => v - 12).join(' ')}) scale(.24)"><path d="${SYM[i]}" fill="none" stroke="${shade(b, -0.6)}" stroke-opacity=".55" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.5)"/><path d="${SYM[i]}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  // Símbolo grabado: surco oscuro ancho + halo + filo de luz, para que se lea a tamaño pequeño.
+  const SC = 0.32, [sx, sy] = SHAPES[i] ? SHAPES[i].c : [50, 50];
+  const sp = (stroke, op, w, dx = 0, dy = 0) => `<path d="${SYM[i]}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" transform="translate(${dx} ${dy})"/>`;
+  const sym = `<g transform="translate(${sx - 50 * SC} ${sy - 50 * SC}) scale(${SC})">${sp(shade(b, 0.6), '.35', 4.6)}${sp(shade(b, -0.75), '.95', 3)}${sp('#fff', '.9', 1.1, 2.2, 3)}</g>`;
   if (!SHAPES[i]) {
     return `<svg viewBox="0 0 100 100" role="img" aria-label="${g.n}"><defs>
       <radialGradient id="p${uid}" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe8df"/><stop offset=".85" stop-color="#b9aeb8"/><stop offset="1" stop-color="#8d8294"/></radialGradient>
