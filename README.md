@@ -25,6 +25,7 @@ Cada subida a `main` pasa las pruebas, compila y publica en GitHub Pages.
 - `src/core/`: lógica pura y probada (generador, tablero, puntuación, reactivos, jefes y partida).
 - `src/config/balance.ts`: todos los números ajustables.
 - `src/ui/`: pantallas, arte SVG y estilos.
+- `docs/guia-de-construccion.md`: qué se hizo en cada fase, qué cambió y qué falta.
 - `docs/superpowers/specs/`: documento de diseño.
 - `docs/superpowers/plans/`: plan de construcción.
 - `public/maquetas/estilos/`: maquetas de estilo originales.
