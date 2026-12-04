@@ -7,6 +7,7 @@ import {
 } from '../core/run';
 import { toggleNote } from '../core/board';
 import { INGREDIENT_NAMES, type Ingredient } from '../core/types';
+import { installAmbience } from './ambiente';
 import { installArtDefs, ingredientSvg } from './art';
 import { mountBoardView, type BoardViewHandle, type SlotInfo } from './boardView';
 import { bossInfo, mountBossView } from './bossView';
@@ -28,6 +29,7 @@ const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 export function startApp(root: HTMLElement, opts: AppOptions = {}): AppController {
   installArtDefs();
+  installAmbience();
   let run: RunState = opts.seed !== undefined ? newRun(opts.seed) : loadRun() ?? newRun(randomSeed());
   let hasSaved = opts.seed === undefined && loadRun() !== null;
   let boardView: BoardViewHandle | null = null;

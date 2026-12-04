@@ -3,6 +3,7 @@ import { peersOf, type GroupKind } from '../core/layout';
 import type { Ingredient } from '../core/types';
 import { INGREDIENT_NAMES } from '../core/types';
 import { flaskSvg, glyphSvg, ingredientSvg, INGREDIENT_GLOW, type GlyphName } from './art';
+import { setWarmth } from './ambiente';
 import { createSparks } from './chispas';
 import { sfx, vibrate } from './sonido';
 import { countTo, escapeText, flash, fmt, reducedMotion } from './dom';
@@ -230,6 +231,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     streakEl.textContent = `Racha ×${s.streak}`;
     streakEl.classList.toggle('activa', s.streak > 1);
     if (s.streak > shownStreak) flash(streakEl, 'sube', 500);
+    setWarmth((s.streak - 1) / 4);
     shownStreak = s.streak;
     const slotData = ctx.relics();
     slots.innerHTML = Array.from({ length: 5 }, (_, k) => {
@@ -422,6 +424,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
       timers.clear();
       document.removeEventListener('keydown', onKey);
       sparks.destroy();
+      setWarmth(0);
       root.innerHTML = '';
     },
   };
