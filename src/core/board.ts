@@ -14,6 +14,8 @@ export interface BoardMods {
   /** Tras una colocación correcta sin cierres: `true` conserva la racha. */
   onNoClose(state: BoardState): boolean;
   includeDiagonals: boolean;
+  /** Multiplica toda la esencia ganada (Pacto Volátil). */
+  pointsMultiplier?: number;
 }
 
 export function defaultMods(): BoardMods {
@@ -116,6 +118,7 @@ function commit(s: BoardState, cell: number, mods: BoardMods, groupMultiplier: n
   } else if (!mods.onNoClose(s)) {
     s.streak = 1;
   }
+  points *= mods.pointsMultiplier ?? 1;
   s.essence += points;
   return { kind: 'colocada', points, closed, streakBefore };
 }
