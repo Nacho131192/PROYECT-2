@@ -3,7 +3,7 @@ import { peersOf, type GroupKind } from '../core/layout';
 import type { Ingredient } from '../core/types';
 import { INGREDIENT_NAMES } from '../core/types';
 import { flaskSvg, glyphSvg, ingredientSvg, type GlyphName } from './art';
-import { countTo, escapeText, flash, reducedMotion } from './dom';
+import { countTo, escapeText, flash, fmt, reducedMotion } from './dom';
 
 export interface SlotInfo {
   glyph: GlyphName;
@@ -78,7 +78,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
       <div class="hud-datos"><span class="estabilidad" role="img"></span><span class="oro">${glyphSvg('moneda', 2)}<b class="oro-valor"></b></span>${ctx.onMenu ? `<button type="button" class="menu-btn" data-accion="menu" aria-label="Menú">${glyphSvg('libro', 2)}</button>` : ''}</div>
     </header>
     <div class="esencia">
-      <div class="esencia-fila"><span class="esencia-rotulo">Esencia</span><b class="esencia-valor">0</b><span class="esencia-obj">/ ${ctx.target}</span><span class="racha"></span></div>
+      <div class="esencia-fila"><span class="esencia-rotulo">Esencia</span><b class="esencia-valor">0</b><span class="esencia-obj">/ ${fmt(ctx.target)}</span><span class="racha"></span></div>
       <div class="medidor"><i></i></div>
     </div>
     <div class="ranuras"></div>
@@ -181,7 +181,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     shownStability = stab;
     goldEl.textContent = String(ctx.gold());
     if (s.essence !== shownEssence) countTo(essenceEl, shownEssence, s.essence);
-    else essenceEl.textContent = String(s.essence);
+    else essenceEl.textContent = fmt(s.essence);
     shownEssence = s.essence;
     const pct = Math.min(100, (s.essence / ctx.target) * 100);
     (meter.firstElementChild as HTMLElement).style.width = `${pct}%`;
@@ -285,7 +285,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
       const seen = new Set<number>();
       out.closed.forEach((g) => g.cells.forEach((c) => seen.add(c)));
       seen.forEach((c) => window.setTimeout(() => flash(cells[c], 'brillo', 900), reducedMotion() ? 0 : 60 * (Math.abs((c % n) - (cell % n)) + Math.abs(Math.floor(c / n) - Math.floor(cell / n)))));
-      floatText(cell, `+${out.points}`, out.closed.length >= 2);
+      floatText(cell, `+${fmt(out.points)}`, out.closed.length >= 2);
       if (out.closed.length >= 3) banner(`Triple reacción ×${out.closed.length}`);
       else if (out.closed.length === 2) banner('Doble reacción ×2');
     }

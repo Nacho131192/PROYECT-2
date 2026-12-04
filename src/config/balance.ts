@@ -4,7 +4,7 @@ export const START_STABILITY = 5;
 export const MAX_STABILITY = 5;
 
 /** Objetivo de esencia de cada tablero (0 a 8). Ajustado con `tools/simulate.ts`. */
-export const TARGETS = [150, 190, 230, 600, 720, 860, 760, 900, 1050];
+export const TARGETS = [1410, 1450, 1330, 4590, 4590, 3140, 4340, 4360, 2790];
 /** Pistas por tablero normal en cada círculo. */
 export const CLUES_BY_CIRCLE = [6, 14, 11];
 /** Pistas del jefe La Niebla (4×4), de las que 2 van cubiertas. */

@@ -233,3 +233,31 @@ Las tomé para cerrar huecos que encontró una revisión independiente del docum
 - **Balanza de Plata**: baja a 1 de oro por punto de estabilidad, porque con 2 rompía la economía.
 - **Piedra Filosofal**: mejorada, porque era más débil que dos cartas comunes juntas.
 - **«Cómo se juega»**: es una ficha de consulta, no un tutorial.
+
+## 11. Objetivos de esencia (equilibrio por simulación)
+
+Calculados con `npm run simular`: 300 tableros por posición, sin reactivos, con tres formas de jugar:
+- **Ingenua**: rellena en orden de lectura.
+- **Al azar**: elige al azar entre las casillas deducibles, como un jugador que no piensa en el orden.
+- **Codiciosa**: guarda los cierres y los encadena.
+
+Criterio:
+- **Círculo I** enseña: el objetivo es el percentil 25 de «al azar», así que lo supera 3 de cada 4 partidas jugadas sin pensar en el orden.
+- **Círculos II y III**: la mediana «al azar» más el 40% del margen hasta la codiciosa.
+- **Jefes de los Círculos II y III**: el 20% del margen.
+
+Los reactivos de puntuación facilitan los objetivos de los círculos II y III.
+
+| Tablero | Ingenua (p25 · mediana · p75) | Al azar | Codiciosa | Objetivo propuesto |
+|---|---|---|---|---|
+| 1 | 1270 · 1430 · 1690 | 1410 · 1770 · 2270 | 1850 · 1850 · 1850 | 1410 |
+| 2 | 1270 · 1430 · 1770 | 1450 · 1750 · 2210 | 1850 · 1850 · 1850 | 1450 |
+| 3 | 1305 · 1505 · 2045 | 1325 · 1845 · 2285 | 1845 · 1845 · 1845 | 1330 |
+| 4 | 2630 · 2990 · 3350 | 3110 · 3920 · 5060 | 5570 · 5600 · 5780 | 4590 |
+| 5 | 2630 · 2960 · 3410 | 2960 · 3920 · 4970 | 5450 · 5600 · 5780 | 4590 |
+| 6 | 1890 · 2215 · 2615 | 2270 · 2865 · 3660 | 3660 · 4215 · 4645 | 3140 |
+| 7 | 2795 · 3155 · 3575 | 2945 · 3515 · 4475 | 5585 · 5585 · 5795 | 4340 |
+| 8 | 2795 · 3125 · 3515 | 2765 · 3545 · 4745 | 5435 · 5585 · 5795 | 4360 |
+| 9 | 2680 · 3035 · 3465 | 2300 · 2630 · 3195 | 3380 · 3410 · 3560 | 2790 |
+
+La estrategia codiciosa es una heurística sencilla, no el óptimo: en 4×4 a veces el azar la supera. Los valores se ajustarán con partidas reales.

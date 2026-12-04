@@ -26,15 +26,19 @@ export function flash(el: Element, cls: string, ms: number): void {
   window.setTimeout(() => el.classList.remove(cls), ms);
 }
 
+const numberFormat = new Intl.NumberFormat('es-ES');
+/** Formato español: 1410, 111.801. */
+export const fmt = (n: number) => numberFormat.format(n);
+
 /** Cuenta animada de un número dentro de un elemento. El valor final se escribe al momento. */
 export function countTo(el: HTMLElement, from: number, to: number, ms = 450): void {
-  el.textContent = String(to);
+  el.textContent = fmt(to);
   if (from === to || reducedMotion() || typeof requestAnimationFrame !== 'function') return;
   const start = performance.now();
   const step = (now: number) => {
     const t = Math.min(1, (now - start) / ms);
     const eased = 1 - (1 - t) ** 3;
-    el.textContent = String(Math.round(from + (to - from) * eased));
+    el.textContent = fmt(Math.round(from + (to - from) * eased));
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

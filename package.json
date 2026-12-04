@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "simular": "rolldown tools/simulate.ts --platform node --file .simulador/simular.mjs --log-level warn && node .simulador/simular.mjs"
   },
   "devDependencies": {
     "happy-dom": "21.0.4",

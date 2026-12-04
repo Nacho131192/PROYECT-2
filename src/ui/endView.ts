@@ -1,7 +1,7 @@
 import { RELICS } from '../core/relics';
 import type { RunState } from '../core/run';
 import { glyphSvg } from './art';
-import { countTo, escapeText } from './dom';
+import { countTo, escapeText, fmt } from './dom';
 
 export function mountEndView(root: HTMLElement, run: RunState, onNew: () => void): void {
   const win = run.phase === 'victoria';
@@ -16,7 +16,7 @@ export function mountEndView(root: HTMLElement, run: RunState, onNew: () => void
     </div>
     <dl class="estadisticas">
       <div><dt>Tableros superados</dt><dd>${run.stats.boardsCleared} de 9</dd></div>
-      <div><dt>Mejor colocación</dt><dd>${run.stats.bestPlacement}</dd></div>
+      <div><dt>Mejor colocación</dt><dd>${fmt(run.stats.bestPlacement)}</dd></div>
       <div><dt>Errores</dt><dd>${run.stats.errors}</dd></div>
       <div><dt>Oro sin gastar</dt><dd>${run.gold}</dd></div>
     </dl>

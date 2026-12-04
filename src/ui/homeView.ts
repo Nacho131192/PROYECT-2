@@ -1,6 +1,6 @@
 import type { Ingredient } from '../core/types';
 import { glyphSvg, ingredientSvg } from './art';
-import { openSheet } from './dom';
+import { fmt, openSheet } from './dom';
 
 /** Escena del inicio: caldero de cobre con gemas flotando a la luz de las velas. */
 function heroSvg(): string {
@@ -63,7 +63,7 @@ export function mountHomeView(root: HTMLElement, opts: HomeOptions): void {
     <div class="inicio-escena">${heroSvg()}</div>
     <h1 class="marca">Transmuta</h1>
     <p class="lema">Sudoku alquímico con reactivos</p>
-    ${opts.best ? `<p class="record">${glyphSvg('corona', 1.8)} Mejor partida: ${opts.best} de esencia</p>` : ''}
+    ${opts.best ? `<p class="record">${glyphSvg('corona', 1.8)} Mejor partida: ${fmt(opts.best)} de esencia</p>` : ''}
     <div class="inicio-acciones">
       ${opts.canContinue ? '<button type="button" class="boton" data-accion="continuar">Continuar partida</button>' : ''}
       <button type="button" class="boton${opts.canContinue ? ' secundario' : ''}" data-accion="nueva">Nueva partida</button>

@@ -1,6 +1,6 @@
 import { boardNumber, type RunState } from '../core/run';
 import { glyphSvg } from './art';
-import { countTo } from './dom';
+import { countTo, fmt } from './dom';
 import { circleLabel, miniHud } from './hud';
 
 export function mountResultView(root: HTMLElement, run: RunState, onContinue: () => void): void {
@@ -19,7 +19,7 @@ export function mountResultView(root: HTMLElement, run: RunState, onContinue: ()
       <div class="emblema">${glyphSvg(r.reached ? 'caldero' : 'grieta', 1.4)}</div>
       <h1>${r.reached ? 'Tablero superado' : 'Objetivo no alcanzado'}</h1>
       <p class="cifra-grande"><b class="res-esencia">0</b><span>de esencia</span></p>
-      <p class="objetivo-linea">Objetivo ${r.target}${r.multiplier > 1 ? ` · Destilación Pura ×${String(r.multiplier).replace('.', ',')}` : ''}</p>
+      <p class="objetivo-linea">Objetivo ${fmt(r.target)}${r.multiplier > 1 ? ` · Destilación Pura ×${String(r.multiplier).replace('.', ',')}` : ''}</p>
       ${r.stabilityLost ? '<p class="aviso-perdida">El caldero pierde 1 de estabilidad.</p>' : ''}
     </div>
     <div class="cuenta">
