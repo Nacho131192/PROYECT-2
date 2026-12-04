@@ -46,7 +46,16 @@ function listKinds(kinds: GroupKind[]): string {
   return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
-export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): { update(): void; destroy(): void; select(cell: number | null): void } {
+export interface BoardViewHandle {
+  update(): void;
+  destroy(): void;
+  select(cell: number | null): void;
+  /** Tras un cambio externo (Quintaesencia, Ojo de Saturno, Homúnculo): repinta, anima y comprueba el final. */
+  afterExternal(cell: number | null, out: PlaceOutcome | null): void;
+  selected(): number | null;
+}
+
+export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardViewHandle {
   const s0 = ctx.board();
   const n = s0.puzzle.layout.size;
   const { regionRows, regionCols } = s0.puzzle.layout;
@@ -110,8 +119,10 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): { upda
     Array.from({ length: n }, (_, k) => `<button type="button" class="ingrediente" data-ing="${k}" aria-label="${INGREDIENT_NAMES[k]}">${ingredientSvg(k as Ingredient, false)}<span class="resto"></span></button>`).join('') +
     `<button type="button" class="ingrediente notas-btn" data-accion="notas" aria-pressed="false">${glyphSvg('lapiz', 2)}<span>Notas</span></button>`;
 
+  /** Ingredientes que faltan por colocar. Las pistas con niebla no cuentan: no se sabe qué son. */
   function remaining(s: BoardState, ing: number): number {
-    return n - s.cells.filter((v) => v === ing).length;
+    const fog = ctx.fogged?.() ?? new Set<number>();
+    return n - s.cells.filter((v, i) => v === ing && !fog.has(i)).length;
   }
 
   function renderCells() {
@@ -252,15 +263,22 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): { upda
       update();
       return;
     }
+    afterPlace(cell, out);
+  }
+
+  /** Efectos y comprobación de fin tras una colocación correcta (propia o de un reactivo). */
+  function afterPlace(cell: number | null, out: PlaceOutcome | null) {
     update();
-    flash(cells[cell], 'cae', 520);
-    const seen = new Set<number>();
-    out.closed.forEach((g) => g.cells.forEach((c) => seen.add(c)));
-    seen.forEach((c) => window.setTimeout(() => flash(cells[c], 'brillo', 900), reducedMotion() ? 0 : 60 * (Math.abs((c % n) - (cell % n)) + Math.abs(Math.floor(c / n) - Math.floor(cell / n)))));
-    floatText(cell, `+${out.points}`, out.closed.length >= 2);
-    if (out.closed.length >= 3) banner(`Triple reacción ×${out.closed.length}`);
-    else if (out.closed.length === 2) banner('Doble reacción ×2');
-    if (isComplete(ctx.board())) {
+    if (cell !== null && out && out.kind === 'colocada') {
+      flash(cells[cell], 'cae', 520);
+      const seen = new Set<number>();
+      out.closed.forEach((g) => g.cells.forEach((c) => seen.add(c)));
+      seen.forEach((c) => window.setTimeout(() => flash(cells[c], 'brillo', 900), reducedMotion() ? 0 : 60 * (Math.abs((c % n) - (cell % n)) + Math.abs(Math.floor(c / n) - Math.floor(cell / n)))));
+      floatText(cell, `+${out.points}`, out.closed.length >= 2);
+      if (out.closed.length >= 3) banner(`Triple reacción ×${out.closed.length}`);
+      else if (out.closed.length === 2) banner('Doble reacción ×2');
+    }
+    if (!finished && isComplete(ctx.board())) {
       finished = true;
       selected = null;
       renderCells();
@@ -322,6 +340,8 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): { upda
   return {
     update,
     select,
+    afterExternal: afterPlace,
+    selected: () => selected,
     destroy() {
       document.removeEventListener('keydown', onKey);
       root.innerHTML = '';

@@ -39,3 +39,23 @@ export function countTo(el: HTMLElement, from: number, to: number, ms = 450): vo
   };
   requestAnimationFrame(step);
 }
+
+export interface Sheet { el: HTMLElement; close(): void }
+
+/** Abre una hoja (inferior o centrada) sobre un velo. Se cierra con el velo o con Escape. */
+export function openSheet(html: string, opts: { centered?: boolean; label: string; onClose?: () => void; dismissable?: boolean } ): Sheet {
+  const veil = fromHtml(`<div class="velo${opts.centered ? ' centro' : ''}"><div class="hoja" role="dialog" aria-modal="true" aria-label="${escapeText(opts.label)}">${html}</div></div>`);
+  const dismissable = opts.dismissable ?? true;
+  const close = () => {
+    veil.remove();
+    document.removeEventListener('keydown', onKey);
+    opts.onClose?.();
+  };
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && dismissable) close(); };
+  veil.addEventListener('click', (e) => { if (e.target === veil && dismissable) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(veil);
+  const first = veil.querySelector<HTMLElement>('button, [tabindex]');
+  first?.focus();
+  return { el: veil, close };
+}
