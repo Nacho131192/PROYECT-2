@@ -6,7 +6,8 @@ import { INGREDIENT_NAMES } from '../core/types';
  * zafiro en lágrima, citrino hexagonal, esmeralda escalonada, perla y ámbar en
  * rombo) con su símbolo alquímico grabado en la mesa de la gema.
  */
-const BASE = ['#e0302a', '#2a78de', '#f2cf3f', '#1f9c55', '#efe8df', '#ff8f1c'];
+// Tierra en verde bosque y Azufre en naranja encendido, para que no se confundan.
+const BASE = ['#e0302a', '#2a78de', '#f2cf3f', '#157a40', '#efe8df', '#ff7410'];
 
 export const INGREDIENT_GLOW = ['#ff7a45', '#5aa8ff', '#ffe066', '#6fdc6f', '#e8eef4', '#ffb340'];
 
@@ -21,7 +22,8 @@ const SYM = [
 ];
 
 type Pt = [number, number];
-interface Cut { pts: Pt[]; c: Pt; rings: number[] }
+/** `star`: la mesa se divide en facetas desde el centro. `glow`: brillo interior. */
+interface Cut { pts: Pt[]; c: Pt; rings: number[]; star?: boolean; glow?: string }
 
 const teardrop = (): Pt[] =>
   Array.from({ length: 18 }, (_, k) => {
@@ -31,12 +33,12 @@ const teardrop = (): Pt[] =>
 
 /** Cortes de cada gema; `null` es la perla (redonda, sin facetas). */
 const CUTS: (Cut | null)[] = [
-  { pts: [[50, 7], [94, 85], [6, 85]], c: [50, 60], rings: [0.5] },
+  { pts: [[50, 7], [94, 85], [6, 85]], c: [50, 60], rings: [0.74, 0.46], star: true, glow: '#ffc25a' }, // talla trillón con ascua
   { pts: teardrop(), c: [50, 60], rings: [0.55] },
   { pts: Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 3; return [50 + 44 * Math.cos(a), 51 + 44 * Math.sin(a)] as Pt; }), c: [50, 51], rings: [0.55] },
   { pts: [[27, 10], [73, 10], [90, 27], [90, 73], [73, 90], [27, 90], [10, 73], [10, 27]], c: [50, 50], rings: [0.78, 0.55] },
   null,
-  { pts: [[50, 4], [92, 50], [50, 96], [8, 50]], c: [50, 50], rings: [0.48] },
+  { pts: [[50, 4], [92, 50], [50, 96], [8, 50]], c: [50, 50], rings: [0.48], glow: '#ffe08a' }, // ámbar con luz atrapada
 ];
 
 const LIGHT = -2.3; // luz desde arriba a la izquierda
@@ -54,10 +56,13 @@ export function installArtDefs(doc: Document = document): void {
   const mesas = BASE.map((b, k) =>
     `<linearGradient id="gema-${k}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${shade(b, 0.55)}"/><stop offset=".5" stop-color="${shade(b, 0.1)}"/><stop offset="1" stop-color="${shade(b, -0.25)}"/></linearGradient>`,
   ).join('');
+  const brillos = CUTS.map((cut, k) => (cut?.glow
+    ? `<radialGradient id="brillo-${k}"><stop offset="0" stop-color="#fff6d8" stop-opacity="1"/><stop offset=".4" stop-color="${cut.glow}" stop-opacity=".85"/><stop offset="1" stop-color="${cut.glow}" stop-opacity="0"/></radialGradient>`
+    : '')).join('');
   const perla = '<radialGradient id="perla-g" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe8df"/><stop offset=".85" stop-color="#b9aeb8"/><stop offset="1" stop-color="#8d8294"/></radialGradient>'
     + '<linearGradient id="perla-iris" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd6f0" stop-opacity="0"/><stop offset=".4" stop-color="#d6f0ff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff2c8" stop-opacity=".35"/><stop offset="1" stop-color="#ffd6f0" stop-opacity="0"/></linearGradient>';
   const wrap = doc.createElement('div');
-  wrap.innerHTML = `<svg id="transmuta-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${mesas}${perla}
+  wrap.innerHTML = `<svg id="transmuta-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${mesas}${brillos}${perla}
   <radialGradient id="niebla-g" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#d9cbe8" stop-opacity=".95"/><stop offset="1" stop-color="#8f7fa6" stop-opacity=".85"/></radialGradient></defs></svg>`;
   doc.body.prepend(wrap.firstElementChild as Element);
 }
@@ -70,6 +75,22 @@ function engraving(ing: number, center: Pt): string {
   return `<g transform="translate(${r1(center[0] - 50 * sc)} ${r1(center[1] - 50 * sc)}) scale(${sc})" fill="none" stroke-linecap="round" stroke-linejoin="round">`
     + line(shade(b, 0.6), '.4', 22) + line(shade(b, -0.75), '.95', 14) + line('#fff', '.9', 5, 2.5) + '</g>';
 }
+
+/** Facetas en estrella sobre la mesa: triángulos alternos de luz y sombra hacia el centro. */
+function starFacets(table: Pt[], c: Pt): string {
+  const n = table.length;
+  let o = '';
+  for (let k = 0; k < n; k++) {
+    const a = table[k], b = table[(k + 1) % n];
+    const m: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    o += `<polygon points="${pts([a, m, c])}" fill="#fff" fill-opacity=".3"/>`;
+    o += `<polygon points="${pts([m, b, c])}" fill="#000" fill-opacity=".26"/>`;
+  }
+  return o;
+}
+
+/** Radio del brillo interior: la distancia media del centro a la mesa. */
+const glowRadius = (table: Pt[], c: Pt) => table.reduce((s, [x, y]) => s + Math.hypot(x - c[0], y - c[1]), 0) / table.length * 1.05;
 
 function gemBody(ing: number): string {
   const b = BASE[ing], cut = CUTS[ing];
@@ -97,6 +118,8 @@ function gemBody(ing: number): string {
   const outline = pts(cut.pts);
   return `<polygon points="${outline}" fill="${shade(b, -0.35)}"/>${facets}`
     + `<polygon points="${pts(table)}" fill="url(#gema-${ing})"/>`
+    + (cut.star ? starFacets(table, cut.c) : '')
+    + (cut.glow ? `<circle cx="${cx}" cy="${cy}" r="${r1(glowRadius(table, cut.c))}" fill="url(#brillo-${ing})"/>` : '')
     + engraving(ing, cut.c)
     + `<polyline points="${pts(hl)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`
     + `<polygon points="${outline}" fill="none" stroke="${shade(b, -0.65)}" stroke-width="1.6" stroke-linejoin="round"/>`
