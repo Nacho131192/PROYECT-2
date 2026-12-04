@@ -286,9 +286,9 @@ const ING = [
   { n: 'Fuego', corte: 'Rubí triangular', base: '#e0302a', nota: 1046.5 },
   { n: 'Agua', corte: 'Zafiro en lágrima', base: '#2a78de', nota: 1174.7 },
   { n: 'Aire', corte: 'Citrino hexagonal', base: '#f2cf3f', nota: 1318.5 },
-  { n: 'Tierra', corte: 'Esmeralda escalonada', base: '#1f9c55', nota: 1568.0 },
+  { n: 'Tierra', corte: 'Esmeralda escalonada', base: '#157a40', nota: 1568.0 },
   { n: 'Sal', corte: 'Perla', base: '#efe8df', nota: 1760.0 },
-  { n: 'Azufre', corte: 'Ámbar en rombo', base: '#ff8f1c', nota: 2093.0 },
+  { n: 'Azufre', corte: 'Ámbar en rombo', base: '#ff7410', nota: 2093.0 },
 ];
 const SYM = [
   'M50 14L86 78H14Z', 'M14 22H86L50 86Z', 'M50 14L86 78H14Z M10 58H90', 'M14 22H86L50 86Z M10 42H90',
@@ -303,12 +303,12 @@ const teardrop = () => {
   return pts;
 };
 const SHAPES = [
-  { pts: [[50, 7], [94, 85], [6, 85]], c: [50, 60], rings: [0.5] },
+  { pts: [[50, 7], [94, 85], [6, 85]], c: [50, 60], rings: [0.74, 0.46], star: true, glow: '#ffc25a' },
   { pts: teardrop(), c: [50, 60], rings: [0.55] },
   { pts: Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 3; return [50 + 44 * Math.cos(a), 51 + 44 * Math.sin(a)]; }), c: [50, 51], rings: [0.55] },
   { pts: [[27, 10], [73, 10], [90, 27], [90, 73], [73, 90], [27, 90], [10, 73], [10, 27]], c: [50, 50], rings: [0.78, 0.55] },
   null,
-  { pts: [[50, 4], [92, 50], [50, 96], [8, 50]], c: [50, 50], rings: [0.48] },
+  { pts: [[50, 4], [92, 50], [50, 96], [8, 50]], c: [50, 50], rings: [0.48], glow: '#ffe08a' },
 ];
 const LIGHT = -2.3; // luz desde arriba a la izquierda
 function gemSvg(i, uid) {
@@ -344,10 +344,12 @@ function gemSvg(i, uid) {
   const outline = S.pts.map((p) => p.join(',')).join(' ');
   const hl = table.slice(0, Math.max(2, Math.floor(n / 3)));
   return `<svg viewBox="0 0 100 100" role="img" aria-label="${g.n}"><defs>
-    <linearGradient id="t${uid}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${shade(b, 0.55)}"/><stop offset=".5" stop-color="${shade(b, 0.1)}"/><stop offset="1" stop-color="${shade(b, -0.25)}"/></linearGradient></defs>
+    <linearGradient id="t${uid}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${shade(b, 0.55)}"/><stop offset=".5" stop-color="${shade(b, 0.1)}"/><stop offset="1" stop-color="${shade(b, -0.25)}"/></linearGradient>${S.glow ? `<radialGradient id="b${uid}"><stop offset="0" stop-color="#fff6d8"/><stop offset=".4" stop-color="${S.glow}" stop-opacity=".85"/><stop offset="1" stop-color="${S.glow}" stop-opacity="0"/></radialGradient>` : ''}</defs>
     <polygon points="${outline}" fill="${shade(b, -0.35)}"/>
     ${facets}
     <polygon points="${table.map((p) => p.join(',')).join(' ')}" fill="url(#t${uid})"/>
+    ${S.star ? table.map((a, k) => { const b2 = table[(k + 1) % n], m = [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2]; return `<polygon points="${[a, m, S.c].join(' ')}" fill="#fff" fill-opacity=".3"/><polygon points="${[m, b2, S.c].join(' ')}" fill="#000" fill-opacity=".26"/>`; }).join('') : ''}
+    ${S.glow ? `<circle cx="${cx}" cy="${cy}" r="${(table.reduce((s2, [x, y]) => s2 + Math.hypot(x - cx, y - cy), 0) / n) * 1.05}" fill="url(#b${uid})"/>` : ''}
     ${sym}
     <polyline points="${hl.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
     <polygon points="${outline}" fill="none" stroke="${shade(b, -0.65)}" stroke-width="1.6" stroke-linejoin="round"/>
