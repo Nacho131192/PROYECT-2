@@ -35,6 +35,10 @@ export interface BoardViewContext {
   cursed?: () => Ingredient | null;
   /** Pistas cubiertas de niebla. */
   fogged?: () => ReadonlySet<number>;
+  /** Tras cada colocación correcta (tutorial). */
+  onPlaced?: (out: PlaceOutcome) => void;
+  /** Botón de menú en la cabecera. */
+  onMenu?: () => void;
   /** Estado del jefe bajo el tablero (se actualiza en cada cambio). */
   bossStatus?: () => string;
 }
@@ -71,7 +75,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
   <section class="pantalla pantalla-tablero" aria-label="Tablero">
     <header class="hud">
       <div class="nivel"><small>${escapeText(ctx.circleLabel)}</small><b>${escapeText(ctx.boardLabel)}</b></div>
-      <div class="hud-datos"><span class="estabilidad" role="img"></span><span class="oro">${glyphSvg('moneda', 2)}<b class="oro-valor"></b></span></div>
+      <div class="hud-datos"><span class="estabilidad" role="img"></span><span class="oro">${glyphSvg('moneda', 2)}<b class="oro-valor"></b></span>${ctx.onMenu ? `<button type="button" class="menu-btn" data-accion="menu" aria-label="Menú">${glyphSvg('libro', 2)}</button>` : ''}</div>
     </header>
     <div class="esencia">
       <div class="esencia-fila"><span class="esencia-rotulo">Esencia</span><b class="esencia-valor">0</b><span class="esencia-obj">/ ${ctx.target}</span><span class="racha"></span></div>
@@ -276,6 +280,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
   function afterPlace(cell: number | null, out: PlaceOutcome | null) {
     update();
     if (cell !== null && out && out.kind === 'colocada') {
+      ctx.onPlaced?.(out);
       flash(cells[cell], 'cae', 520);
       const seen = new Set<number>();
       out.closed.forEach((g) => g.cells.forEach((c) => seen.add(c)));
@@ -312,6 +317,8 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     }
     attempt(Number(b.dataset.ing) as Ingredient);
   });
+
+  root.querySelector('[data-accion="menu"]')?.addEventListener('click', () => ctx.onMenu?.());
 
   slots.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ranura]');

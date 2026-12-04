@@ -1,5 +1,5 @@
-*.png
-!assets/**/*.png
 node_modules/
 dist/
 .superpowers/
+*.png
+!public/iconos/*.png

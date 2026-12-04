@@ -1,0 +1,41 @@
+// @vitest-environment happy-dom
+import { beforeEach, expect, test } from 'vitest';
+import { clearRun, loadRun, saveRun, loadSettings, saveSettings } from '../src/storage';
+import { applyPlace, continueAfterResult, finishBoard, newRun } from '../src/core/run';
+
+beforeEach(() => localStorage.clear());
+
+test('guardar y cargar devuelve el mismo estado, con las mismas ofertas', () => {
+  const run = newRun(21);
+  const b = run.board!;
+  let placed = 0;
+  b.cells.forEach((v, i) => { if (v === null && placed < 3) { applyPlace(run, i, b.puzzle.solution[i]); placed++; } });
+  saveRun(run);
+  expect(loadRun()).toEqual(run);
+  b.cells.forEach((v, i) => { if (v === null) applyPlace(run, i, b.puzzle.solution[i]); });
+  finishBoard(run);
+  continueAfterResult(run);
+  saveRun(run);
+  const loaded = loadRun()!;
+  expect(loaded.phase).toBe('tienda');
+  expect(loaded.shop!.offers).toEqual(run.shop!.offers);
+});
+
+test('un JSON corrupto o de otra versión devuelve null', () => {
+  localStorage.setItem('transmuta-partida-v1', '{roto');
+  expect(loadRun()).toBeNull();
+  localStorage.setItem('transmuta-partida-v1', JSON.stringify({ version: 99 }));
+  expect(loadRun()).toBeNull();
+});
+
+test('borrar la partida', () => {
+  saveRun(newRun(1));
+  clearRun();
+  expect(loadRun()).toBeNull();
+});
+
+test('ajustes: tutorial visto', () => {
+  expect(loadSettings().tutorialDone).toBe(false);
+  saveSettings({ tutorialDone: true });
+  expect(loadSettings().tutorialDone).toBe(true);
+});

@@ -2,7 +2,7 @@ import { MAX_STABILITY } from '../config/balance';
 import { HOMUNCULUS_EVERY } from '../core/bosses';
 import { RELICS } from '../core/relics';
 import {
-  applyPlace, continueAfterResult, currentTarget, finishBoard, modsOf, newRun, startBoard, useQuintessence, useSaturnEye,
+  applyPlace, boardNumber, continueAfterResult, currentTarget, finishBoard, modsOf, newRun, startBoard, useQuintessence, useSaturnEye,
   type RunState,
 } from '../core/run';
 import { toggleNote } from '../core/board';
@@ -14,6 +14,9 @@ import { openSheet } from './dom';
 import { mountEndView } from './endView';
 import { circleLabel } from './hud';
 import { relicCard } from './relicCard';
+import { mountHomeView, openHowTo } from './homeView';
+import { startTutorial, type Tutorial } from './tutorial';
+import { clearRun, loadRun, loadSettings, saveRun, saveSettings } from '../storage';
 import { mountResultView } from './resultView';
 import { mountShopView } from './shopView';
 
@@ -24,10 +27,62 @@ const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 export function startApp(root: HTMLElement, opts: AppOptions = {}): AppController {
   installArtDefs();
-  let run = newRun(opts.seed ?? randomSeed());
+  let run: RunState = opts.seed !== undefined ? newRun(opts.seed) : loadRun() ?? newRun(randomSeed());
+  let hasSaved = opts.seed === undefined && loadRun() !== null;
   let boardView: BoardViewHandle | null = null;
+  let tutorial: Tutorial | null = null;
+  const settings = loadSettings();
 
-  const save = () => { /* guardado: tarea 9 */ };
+  const save = () => {
+    if (run.phase === 'victoria' || run.phase === 'derrota') {
+      if (!settings.best || run.totalEssence > settings.best) { settings.best = run.totalEssence; saveSettings(settings); }
+      clearRun();
+      hasSaved = false;
+    } else {
+      saveRun(run);
+      hasSaved = true;
+    }
+  };
+
+  function newGame() {
+    run = newRun(randomSeed());
+    save();
+    render();
+  }
+
+  function showHome() {
+    boardView?.destroy();
+    boardView = null;
+    tutorial?.destroy();
+    tutorial = null;
+    mountHomeView(root, { canContinue: hasSaved, best: settings.best, onContinue: render, onNew: newGame });
+  }
+
+  function menu() {
+    const sheet = openSheet(`<h2>Pausa</h2><p>La partida se guarda sola en este dispositivo.</p>
+      <div class="opciones">
+        <button type="button" class="opcion" data-m="reglas"><span></span><span>Cómo se juega</span><small></small></button>
+        <button type="button" class="opcion" data-m="inicio"><span></span><span>Volver al inicio</span><small></small></button>
+        <button type="button" class="opcion" data-m="abandonar"><span></span><span>Abandonar la partida</span><small></small></button>
+      </div>
+      <div class="acciones"><button type="button" class="boton" data-cerrar>Seguir jugando</button></div>`, { label: 'Menú' });
+    sheet.el.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const m = t.closest<HTMLElement>('[data-m]')?.dataset.m;
+      if (t.closest('[data-cerrar]')) sheet.close();
+      if (m === 'reglas') { sheet.close(); openHowTo(); }
+      if (m === 'inicio') { sheet.close(); showHome(); }
+      if (m === 'abandonar') {
+        sheet.close();
+        const c = openSheet('<h2>¿Abandonar la partida?</h2><p>Se perderá el progreso de esta partida.</p><div class="acciones"><button type="button" class="boton secundario" data-cerrar>Cancelar</button><button type="button" class="boton" data-si>Abandonar</button></div>', { label: 'Confirmar abandono', centered: true });
+        c.el.addEventListener('click', (ev) => {
+          const x = ev.target as HTMLElement;
+          if (x.closest('[data-cerrar]')) c.close();
+          if (x.closest('[data-si]')) { c.close(); clearRun(); hasSaved = false; run = newRun(randomSeed()); showHome(); }
+        });
+      }
+    });
+  }
 
   function slotInfo(): SlotInfo[] {
     return run.relics.map((id) => {
@@ -95,15 +150,24 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       onError: () => { if (run.phase === 'derrota') window.setTimeout(render, 900); },
       onComplete: () => { finishBoard(run); save(); render(); },
       onRelicTap: (i, sel) => { relicSheet(i, sel); return false; },
+      onPlaced: (out) => tutorial?.notify(out),
+      onMenu: menu,
       cursed: () => run.boss?.cursed ?? null,
       fogged: () => new Set(run.boss?.fogged ?? []),
       bossStatus: isBoss ? bossStatus : undefined,
     });
+    if (!settings.tutorialDone && boardNumber(run) === 0 && !opts.skipHome) {
+      const host = root.querySelector('.pantalla-tablero') as HTMLElement;
+      tutorial = startTutorial(host, () => { settings.tutorialDone = true; saveSettings(settings); tutorial = null; });
+      host.insertBefore(host.querySelector('.tutorial') as HTMLElement, host.querySelector('.bandeja'));
+    }
   }
 
   function render() {
     boardView?.destroy();
     boardView = null;
+    tutorial?.destroy();
+    tutorial = null;
     root.innerHTML = '';
     window.scrollTo?.(0, 0);
     switch (run.phase) {
@@ -112,10 +176,11 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       case 'tienda': mountShopView(root, run, () => { save(); render(); }, () => { save(); render(); }); break;
       case 'aviso-jefe': mountBossView(root, run, () => { startBoard(run); save(); render(); }); break;
       case 'victoria':
-      case 'derrota': mountEndView(root, run, () => { run = newRun(randomSeed()); save(); render(); }); break;
+      case 'derrota': mountEndView(root, run, newGame); break;
     }
   }
 
-  render();
+  if (opts.skipHome) render();
+  else showHome();
   return { run: () => run, render };
 }
