@@ -8,9 +8,16 @@ const NOTES = [1046.5, 1174.7, 1318.5, 1568.0, 1760.0, 2093.0];
 
 let ctx: AudioContext | null = null;
 let enabled = true;
+let vibes = true;
+/** Factor de volumen: 70 (el valor por defecto) deja los sonidos como se diseñaron. */
+let gainScale = 1;
 
 export function setSoundOn(on: boolean): void { enabled = on; }
 export function isSoundOn(): boolean { return enabled; }
+export function setVibrationOn(on: boolean): void { vibes = on; }
+export function isVibrationOn(): boolean { return vibes; }
+/** Volumen de 0 a 100. */
+export function setVolume(v: number): void { gainScale = Math.max(0, Math.min(100, v)) / 70; }
 
 function audio(): AudioContext | null {
   if (!enabled) return null;
@@ -32,8 +39,9 @@ function tone(f: number, t0: number, dur: number, type: OscillatorType = 'sine',
   o.type = type;
   o.frequency.setValueAtTime(f, t);
   if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+  const v = Math.max(0.0002, vol * gainScale);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(v, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(c.destination);
   o.start(t);
@@ -52,7 +60,7 @@ function noise(t0: number, dur: number, vol: number, freq: number, q = 0.8): voi
   f.type = 'bandpass';
   f.frequency.value = freq;
   f.Q.value = q;
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(Math.max(0.0002, vol * gainScale), t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f).connect(g).connect(c.destination);
   s.start(t);
@@ -108,8 +116,8 @@ export const sfx = {
   },
 };
 
-/** Vibración corta (solo Android; en iPhone no hace nada). Respeta el silencio. */
+/** Vibración corta (solo Android; en iPhone no hace nada). Tiene su propio ajuste. */
 export function vibrate(pattern: number | number[]): void {
-  if (!enabled) return;
+  if (!vibes) return;
   try { navigator.vibrate?.(pattern); } catch { /* sin vibración */ }
 }

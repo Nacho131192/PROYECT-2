@@ -2,23 +2,23 @@ import { MAX_STABILITY, REPAIR_COST, SLOTS } from '../config/balance';
 import { HOMUNCULUS_EVERY } from '../core/bosses';
 import { RELICS } from '../core/relics';
 import {
-  applyPlace, boardNumber, continueAfterResult, currentTarget, finishBoard, modsOf, newRun, startBoard, useQuintessence, useSaturnEye,
+  applyPlace, boardNumber, CIRCLE_NAMES, continueAfterResult, currentTarget, finishBoard, modsOf, newRun, startBoard, useQuintessence, useSaturnEye,
   type RunState,
 } from '../core/run';
 import { toggleNote } from '../core/board';
 import { INGREDIENT_NAMES, type Ingredient } from '../core/types';
-import { installAmbience } from './ambiente';
+import { installAmbience, isCalm, setCalm } from './ambiente';
 import { installArtDefs, ingredientSvg } from './art';
 import { mountBoardView, type BoardViewHandle, type SlotInfo } from './boardView';
 import { bossInfo, mountBossView } from './bossView';
 import { openSheet } from './dom';
-import { isSoundOn, setSoundOn, sfx } from './sonido';
+import { setSoundOn, setVibrationOn, setVolume, sfx } from './sonido';
 import { mountEndView } from './endView';
 import { circleLabel } from './hud';
 import { relicCard } from './relicCard';
-import { mountHomeView, openHowTo } from './homeView';
+import { mountCreditsView, mountHomeView, mountLoadingView, mountSettingsView, mountStatsView, openHowTo } from './homeView';
 import { showTip, startTutorial, TIPS, type TipId, type Tutorial } from './tutorial';
-import { clearRun, loadRun, loadSettings, saveRun, saveSettings } from '../storage';
+import { clearAll, clearRun, DEFAULT_SETTINGS, emptyStats, loadRun, loadSettings, loadStats, saveRun, saveSettings, saveStats, type Settings } from '../storage';
 import { mountResultView } from './resultView';
 import { mountShopView } from './shopView';
 
@@ -37,11 +37,39 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   let pending: number | null = null;
   const clearPending = () => { if (pending !== null) { window.clearTimeout(pending); pending = null; } };
   const settings = loadSettings();
-  setSoundOn(settings.sound);
+  let stats = loadStats();
+  let endRecorded: number | null = null;
+  let replayTutorial = false;
+  /** Momento en que se empezó a mirar el tablero actual (para el tiempo jugado). */
+  let boardSince: number | null = null;
+
+  const applySettings = () => {
+    setSoundOn(settings.sound);
+    setVibrationOn(settings.vibration);
+    setVolume(settings.volume);
+    setCalm(settings.calm);
+  };
+  applySettings();
+
+  const flushTime = () => {
+    if (boardSince === null) return;
+    stats.playMs += Math.min(Date.now() - boardSince, 30 * 60 * 1000); // tope por si el móvil se quedó dormido
+    boardSince = null;
+    saveStats(stats);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushTime();
+    else if (run.phase === 'tablero' && boardView) boardSince = Date.now();
+  });
 
   const save = () => {
     if (run.phase === 'victoria' || run.phase === 'derrota') {
       if (!settings.best || run.totalEssence > settings.best) { settings.best = run.totalEssence; saveSettings(settings); }
+      if (endRecorded !== run.seed) {
+        endRecorded = run.seed;
+        if (run.phase === 'victoria') stats.wins++;
+        saveStats(stats);
+      }
       clearRun();
       hasSaved = false;
     } else {
@@ -52,25 +80,80 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
 
   function newGame() {
     run = newRun(randomSeed());
+    stats.games++;
+    saveStats(stats);
     save();
     render();
   }
 
-  function showHome() {
+  /** Cierra la pantalla actual (tablero, tutorial, temporizadores) antes de cambiar de pantalla. */
+  function leave() {
     clearPending();
+    flushTime();
     boardView?.destroy();
     boardView = null;
     tutorial?.destroy();
     tutorial = null;
-    mountHomeView(root, { canContinue: hasSaved, best: settings.best, onContinue: render, onNew: newGame });
+    root.innerHTML = '';
+    window.scrollTo?.(0, 0);
+  }
+
+  function continueLabel(): string {
+    if (run.phase === 'tienda') return 'en la tienda';
+    if (run.phase === 'aviso-jefe') return `${CIRCLE_NAMES[run.circle]} · jefe`;
+    return `${CIRCLE_NAMES[run.circle]} · ${run.boardIndex + 1} de 3`;
+  }
+
+  function showHome() {
+    leave();
+    mountHomeView(root, {
+      canContinue: hasSaved, continueLabel: continueLabel(), best: settings.best,
+      onContinue: render, onNew: newGame,
+      onSettings: () => showSettings(showHome), onStats: showStats, onCredits: showCredits,
+    });
+  }
+
+  function showSettings(back: () => void) {
+    leave();
+    mountSettingsView(root, {
+      settings,
+      onChange: (next: Settings) => {
+        const soundOn = !settings.sound && next.sound;
+        Object.assign(settings, next);
+        saveSettings(settings);
+        applySettings();
+        if (soundOn || next.volume !== undefined) sfx.colocar(2);
+      },
+      onReplayTutorial: () => { settings.tutorialDone = false; settings.tips = []; saveSettings(settings); replayTutorial = true; },
+      onErase: () => {
+        clearAll();
+        Object.assign(settings, { ...DEFAULT_SETTINGS, tips: [] });
+        delete settings.best;
+        stats = emptyStats();
+        run = newRun(randomSeed());
+        hasSaved = false;
+        applySettings();
+        showHome();
+      },
+      onBack: back,
+    });
+  }
+
+  function showStats() {
+    leave();
+    mountStatsView(root, stats, settings.best, showHome);
+  }
+
+  function showCredits() {
+    leave();
+    mountCreditsView(root, showHome);
   }
 
   function menu() {
     const sheet = openSheet(`<h2>Pausa</h2><p>La partida se guarda sola en este dispositivo.</p>
       <div class="opciones">
-        <button type="button" class="opcion" data-m="sonido" aria-pressed="${isSoundOn()}"><span></span><span>Sonido y vibración</span><small>${isSoundOn() ? 'Activados' : 'Silenciados'}</small></button>
+        <button type="button" class="opcion" data-m="ajustes"><span></span><span>Ajustes</span><small>Sonido, vibración, animaciones</small></button>
         <button type="button" class="opcion" data-m="reglas"><span></span><span>Cómo se juega</span><small></small></button>
-        <button type="button" class="opcion" data-m="tutorial"><span></span><span>Repetir el tutorial</span><small></small></button>
         <button type="button" class="opcion" data-m="inicio"><span></span><span>Volver al inicio</span><small></small></button>
         <button type="button" class="opcion" data-m="abandonar"><span></span><span>Abandonar la partida</span><small></small></button>
       </div>
@@ -79,24 +162,8 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       const t = e.target as HTMLElement;
       const m = t.closest<HTMLElement>('[data-m]')?.dataset.m;
       if (t.closest('[data-cerrar]')) sheet.close();
-      if (m === 'sonido') {
-        settings.sound = !isSoundOn();
-        setSoundOn(settings.sound);
-        saveSettings(settings);
-        const b = t.closest<HTMLElement>('[data-m]')!;
-        b.setAttribute('aria-pressed', String(settings.sound));
-        b.querySelector('small')!.textContent = settings.sound ? 'Activados' : 'Silenciados';
-        if (settings.sound) sfx.colocar(2);
-      }
+      if (m === 'ajustes') { sheet.close(); showSettings(render); }
       if (m === 'reglas') { sheet.close(); openHowTo(); }
-      if (m === 'tutorial') {
-        // Vuelven a salir los avisos del tablero (ahora mismo), de la tienda y del primer jefe.
-        settings.tutorialDone = false;
-        settings.tips = [];
-        saveSettings(settings);
-        sheet.close();
-        startBoardTutorial();
-      }
       if (m === 'inicio') { sheet.close(); showHome(); }
       if (m === 'abandonar') {
         sheet.close();
@@ -171,10 +238,25 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       maxStability: MAX_STABILITY,
       gold: () => run.gold,
       relics: slotInfo,
-      place: (cell, ing) => { const out = applyPlace(run, cell, ing); save(); return out; },
+      place: (cell, ing) => {
+        const out = applyPlace(run, cell, ing);
+        if (out.kind === 'colocada') {
+          stats.placed[ing]++;
+          if (out.closed.length >= 3) stats.triples++;
+          stats.bestStreak = Math.max(stats.bestStreak, run.board?.streak ?? 0);
+        } else if (out.kind === 'error') stats.errors++;
+        saveStats(stats);
+        save();
+        return out;
+      },
       note: (cell, ing) => { toggleNote(run.board!, cell, ing); save(); },
       onError: () => { if (run.phase === 'derrota') { sfx.estallido(); clearPending(); pending = window.setTimeout(() => { pending = null; render(); }, 900); } },
-      onComplete: () => { finishBoard(run); save(); render(); },
+      onComplete: () => {
+        stats.boardsCleared++;
+        if (run.boss) { const b = stats.bosses[run.boss.id] ?? [0, 0]; stats.bosses[run.boss.id] = [b[0] + 1, Math.max(b[1], b[0] + 1)]; }
+        saveStats(stats);
+        finishBoard(run); save(); render();
+      },
       onRelicTap: (i, sel) => { relicSheet(i, sel); return false; },
       onPlaced: (out) => tutorial?.notify(out),
       onMenu: menu,
@@ -182,7 +264,8 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
       fogged: () => new Set(run.boss?.fogged ?? []),
       bossStatus: isBoss ? bossStatus : undefined,
     });
-    if (!settings.tutorialDone && boardNumber(run) === 0 && !opts.skipHome) startBoardTutorial();
+    boardSince = Date.now();
+    if (!opts.skipHome && (replayTutorial || (!settings.tutorialDone && boardNumber(run) === 0))) { replayTutorial = false; startBoardTutorial(); }
   }
 
   /** Tutorial del tablero: tres avisos que se cierran al hacer lo que piden. */
@@ -203,13 +286,7 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   }
 
   function render() {
-    clearPending();
-    boardView?.destroy();
-    boardView = null;
-    tutorial?.destroy();
-    tutorial = null;
-    root.innerHTML = '';
-    window.scrollTo?.(0, 0);
+    leave();
     try {
       renderPhase();
     } catch (err) {
@@ -231,7 +308,11 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
         tipOnce('tienda', '.pantalla-tienda', '.tienda-intro');
         break;
       case 'aviso-jefe':
-        mountBossView(root, run, () => { startBoard(run); save(); render(); });
+        mountBossView(root, run, () => {
+          startBoard(run);
+          if (run.boss) { const b = stats.bosses[run.boss.id] ?? [0, 0]; stats.bosses[run.boss.id] = [b[0], b[1] + 1]; saveStats(stats); }
+          save(); render();
+        });
         tipOnce('jefe', '.jefe-centro', '.jefe-regla');
         break;
       case 'victoria':
@@ -240,6 +321,6 @@ export function startApp(root: HTMLElement, opts: AppOptions = {}): AppControlle
   }
 
   if (opts.skipHome) render();
-  else showHome();
+  else mountLoadingView(root, isCalm(), showHome);
   return { run: () => run, render };
 }

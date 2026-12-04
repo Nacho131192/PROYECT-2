@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { startApp, type AppController } from '../../src/ui/app';
+import { loadStats } from '../../src/storage';
 
 let root: HTMLElement;
 let app: AppController;
 
 beforeEach(() => {
+  localStorage.clear();
   vi.useFakeTimers();
   document.body.innerHTML = '<div id="app"></div>';
   root = document.getElementById('app')!;
@@ -25,6 +27,21 @@ function solveByTaps() {
 }
 
 describe('flujo de la partida', () => {
+  test('las estadísticas registran colocaciones, errores y tableros superados', () => {
+    const b = app.run().board!;
+    const empty = b.cells.findIndex((v) => v === null);
+    const wrong = (b.puzzle.solution[empty] + 1) % 4;
+    root.querySelectorAll<HTMLElement>('[role="gridcell"]')[empty].click();
+    root.querySelector<HTMLButtonElement>(`.bandeja [data-ing="${wrong}"]`)!.click();
+    root.querySelectorAll<HTMLElement>('[role="gridcell"]')[empty].click(); // deselecciona
+    solveByTaps();
+    const st = loadStats();
+    expect(st.errors).toBe(1);
+    expect(st.boardsCleared).toBe(1);
+    expect(st.placed.reduce((a, n) => a + n, 0)).toBe(b.cells.length - b.puzzle.givens.filter(Boolean).length);
+    expect(st.triples).toBeGreaterThanOrEqual(1);
+  });
+
   test('completar un tablero muestra el resultado con esencia, objetivo y oro', () => {
     solveByTaps();
     const res = root.querySelector('.pantalla-resultado');

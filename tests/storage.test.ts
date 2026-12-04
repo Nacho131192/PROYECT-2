@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, test } from 'vitest';
-import { clearRun, loadRun, saveRun, loadSettings, saveSettings } from '../src/storage';
+import { clearAll, clearRun, DEFAULT_SETTINGS, emptyStats, loadRun, loadStats, saveRun, loadSettings, saveSettings, saveStats } from '../src/storage';
 import { applyPlace, continueAfterResult, finishBoard, newRun } from '../src/core/run';
 
 beforeEach(() => localStorage.clear());
@@ -48,12 +48,35 @@ test('borrar la partida', () => {
 
 test('ajustes: tutorial visto', () => {
   expect(loadSettings().tutorialDone).toBe(false);
-  saveSettings({ tutorialDone: true, sound: true, tips: [] });
+  saveSettings({ ...DEFAULT_SETTINGS, tutorialDone: true });
   expect(loadSettings().tutorialDone).toBe(true);
 });
 
 test('ajustes: el sonido está activado salvo que se silencie', () => {
   expect(loadSettings().sound).toBe(true);
-  saveSettings({ tutorialDone: false, sound: false, tips: [] });
+  saveSettings({ ...DEFAULT_SETTINGS, sound: false });
   expect(loadSettings().sound).toBe(false);
+});
+
+test('ajustes antiguos: silenciar el sonido también silenciaba la vibración', () => {
+  localStorage.setItem('transmuta-ajustes-v1', JSON.stringify({ tutorialDone: true, sound: false }));
+  const s = loadSettings();
+  expect(s.vibration).toBe(false);
+  expect(s.volume).toBe(70);
+  expect(s.calm).toBe(false);
+});
+
+test('estadísticas: se guardan, se sanean y «Borrar datos» lo quita todo', () => {
+  expect(loadStats()).toEqual(emptyStats());
+  const st = { ...emptyStats(), games: 3, triples: 5, bosses: { niebla: [1, 2] as [number, number] } };
+  saveStats(st);
+  expect(loadStats()).toEqual(st);
+  localStorage.setItem('transmuta-estadisticas-v1', JSON.stringify({ games: -4, placed: 'x' }));
+  expect(loadStats().games).toBe(0);
+  saveRun(newRun(3));
+  saveSettings({ ...DEFAULT_SETTINGS, tutorialDone: true });
+  clearAll();
+  expect(loadRun()).toBeNull();
+  expect(loadSettings().tutorialDone).toBe(false);
+  expect(loadStats()).toEqual(emptyStats());
 });
