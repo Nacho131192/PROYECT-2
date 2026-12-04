@@ -313,7 +313,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     if (out.kind === 'error') {
       flash(cells[cell], 'sacudida', 520);
       sfx.error();
-      vibrate(45);
+      vibrate(30);
       ctx.onError?.();
       update();
       return;
@@ -338,13 +338,13 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
         flash(cells[c], 'brillo', 900);
         const v = ctx.board().cells[c];
         const [x, y] = centerOf(c);
-        sparks.burst(x, y, INGREDIENT_GLOW[v ?? placed], big ? 16 : 9, big ? 1.2 : 0.8);
+        sparks.burst(x, y, INGREDIENT_GLOW[v ?? placed], big ? 10 : 7, big ? 0.9 : 0.7);
       }, reducedMotion() ? 0 : 60 * (Math.abs((c % n) - (cell % n)) + Math.abs(Math.floor(c / n) - Math.floor(cell / n)))));
       if (out.closed.length) {
         later(() => sfx.cierre(), 60);
         if (out.streakBefore >= 2) later(() => sfx.racha(out.streakBefore), 180);
       }
-      if (big) { later(() => sfx.reaccion(), 40); vibrate([20, 40, 70]); }
+      if (big) { later(() => sfx.reaccion(), 40); vibrate(25); }
       floatText(cell, `+${fmt(out.points)}`, out.closed.length >= 2);
       if (out.closed.length >= 3) banner(`Triple reacción ×${reactionMult(out.closed.length)}`);
       else if (out.closed.length === 2) banner(`Doble reacción ×${reactionMult(2)}`);

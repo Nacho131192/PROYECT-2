@@ -78,11 +78,12 @@ export const sfx = {
   },
   /** Golpe grave con destellos agudos: doble o triple reacción. */
   reaccion() {
-    tone(98, 0, 2.6, 'sine', 0.32);
-    tone(196.8, 0, 2.0, 'sine', 0.12);
-    tone(293, 0.02, 1.6, 'sine', 0.07);
+    // Grave corto y moderado: en el altavoz del móvil uno largo hace zumbar el aparato.
+    tone(110, 0, 1.2, 'sine', 0.16);
+    tone(220, 0, 1.0, 'sine', 0.1);
+    tone(330, 0.02, 0.9, 'sine', 0.06);
     for (let k = 0; k < 7; k++) tone(2600 + Math.random() * 2600, 0.1 + k * 0.06, 0.6, 'sine', 0.035);
-    noise(0, 0.6, 0.06, 300, 0.5);
+    noise(0, 0.4, 0.04, 400, 0.5);
   },
   /** Golpe sordo y apagado. */
   error() {
