@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Transmuta: menú de inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700;800&family=Cormorant+SC:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE ocasión: juego premium y nocturno; la página es una mesa de comparación
+   IDEA tres móviles navegables, uno por dirección: taller de cobre, grimorio y círculo de transmutación
+   PICTURE el móvil de la maqueta elegida, grande y jugable, con sus seis pantallas
+   COLOUR noche #0f0805 y madera; cada maqueta trae su paleta (cobre, pergamino y lacre, oro sobre índigo)
+   TYPE Alegreya SC + Alegreya Sans en la página; Cormorant en el grimorio; Cinzel en el círculo
+   LAYOUT pestañas arriba; móvil a la izquierda y ficha con atajos a la derecha; debajo, comparación y opinión */
+:root{color-scheme:dark;--ink:#f5e6cc;--mut:#c9b190;--tenue:#a88d70;--cobre:#c98a4f;--ambar:#ffcf7d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:#0f0805;color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.cabeza{background:radial-gradient(ellipse 70% 60% at 30% 0%,rgba(255,160,70,.18),transparent 70%),linear-gradient(#24150d,#0f0805)}
+.cabeza h1{font-size:clamp(34px,5vw,52px);color:#ffd9a0}
+.cabeza .lede{margin:8px 0 0;color:var(--mut);max-width:62ch}
+.pestanas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pestana{border:0;border-radius:14px;padding:10px 16px;min-height:48px;background:linear-gradient(#3d2919,#21140c);box-shadow:inset 0 0 0 1.5px rgba(201,138,79,.5);color:var(--mut);font-weight:800;text-align:left;line-height:1.2}
+.pestana small{display:block;font-weight:500;font-size:13px;color:var(--tenue)}
+.pestana[aria-selected="true"]{background:linear-gradient(#f3b065,#c06a2c);color:#2b1408;box-shadow:0 0 22px rgba(255,150,60,.35)}
+.pestana[aria-selected="true"] small{color:#4a2410}
+.escenario{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:26px}
+.ficha h2{font-size:clamp(28px,3.4vw,38px);color:#ffd9a0}
+.ficha .idea{color:var(--ink);margin:8px 0 14px;max-width:52ch}
+.ficha h3{font-size:17px;color:var(--ambar);margin-top:16px}
+.ficha ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:15.5px}
+.atajos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.atajo{border:0;border-radius:10px;padding:8px 12px;min-height:40px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,138,79,.45);color:var(--ink);font-weight:700;font-size:14.5px}
+.atajo.on{background:rgba(255,190,110,.16);box-shadow:inset 0 0 0 1.5px var(--ambar);color:#ffe2b8}
+@media(max-width:820px){.escenario{grid-template-columns:minmax(0,1fr)}.movil{justify-self:center}}
+
+/* ---------- Móvil ---------- */
+.movil{width:340px;max-width:calc(100vw - 32px);border-radius:46px;padding:10px;background:linear-gradient(145deg,#3a3732,#121110);box-shadow:0 40px 80px -20px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06)}
+.pantalla{position:relative;height:680px;max-height:calc(100svh - 60px);min-height:600px;border-radius:37px;overflow:hidden;isolation:isolate}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:44px 18px 22px}
+.scr::-webkit-scrollbar{display:none}
+.scr.on{display:flex}
+.isla{position:absolute;z-index:30;top:10px;left:50%;transform:translateX(-50%);width:86px;height:24px;border-radius:14px;background:#000;pointer-events:none}
+.velo-m{position:absolute;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(5,3,2,.6)}
+.velo-m.on{display:flex}
+.velo-m .caja{width:100%;padding:20px 18px 24px;border-radius:24px 24px 0 0}
+.fila-btn{display:flex;gap:8px;margin-top:14px}
+.fila-btn>*{flex:1}
+.ico{width:22px;height:22px;flex-shrink:0}
+.cifra{font-variant-numeric:tabular-nums lining-nums}
+
+/* ===== A · Taller de cobre ===== */
+.a .pantalla{background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(255,170,80,.28),transparent 70%),linear-gradient(#2b1b12,#120a06);font-family:"Alegreya Sans",sans-serif;color:#f5e6cc}
+.a h1,.a h2,.a h3{font-family:"Alegreya SC",serif}
+.a .boton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:15px;font-weight:800;font-size:17px;background:linear-gradient(#f3b065,#c06a2c);color:#2b1408;box-shadow:inset 0 1px 0 #ffd9a6,0 8px 18px rgba(0,0,0,.5)}
+.a .boton.sec{background:linear-gradient(#3d2919,#21140c);color:#ffcf7d;box-shadow:inset 0 0 0 1.5px #c98a4f,0 6px 14px rgba(0,0,0,.5)}
+.a .boton.peligro{background:linear-gradient(#7a2a1c,#4a150c);color:#ffd7c8;box-shadow:inset 0 0 0 1.5px #e0643f}
+.a .boton small{display:block;font-weight:500;font-size:12.5px;opacity:.8}
+.a .botones{display:flex;flex-direction:column;gap:9px}
+.a .placas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.a .placa{position:relative;border:0;border-radius:12px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;color:#ffe2b8;background:linear-gradient(135deg,#8a5230,#5a2f17 60%,#7a4522);box-shadow:inset 0 1px 0 rgba(255,220,170,.5),inset 0 -2px 0 rgba(0,0,0,.4),0 5px 10px rgba(0,0,0,.5)}
+.a .placa::before,.a .placa::after{content:"";position:absolute;top:6px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1d6,#c98a4f 50%,#5a2f12)}
+.a .placa::before{left:6px}.a .placa::after{right:6px}
+.a .cab{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.a .volver{width:42px;height:42px;border:0;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(201,138,79,.45);color:#ffcf7d}
+.a .cab h2{font-size:26px;color:#ffe2b8}
+.a .panel{border-radius:18px;padding:4px 14px;margin-bottom:12px;background:linear-gradient(#3a2618,#22150d);box-shadow:inset 0 0 0 1.5px rgba(201,138,79,.55),0 6px 14px rgba(0,0,0,.45)}
+.a .panel h3{font-size:14px;color:#c9a27a;margin:10px 0 2px}
+.a .opc{display:flex;align-items:center;gap:12px;min-height:54px;border-top:1px solid rgba(201,138,79,.18)}
+.a .opc:first-of-type{border-top:0}
+.a .opc span{flex:1;font-weight:700}
+.a .opc small{display:block;font-weight:400;color:#a88d70;font-size:13px}
+.a .inter{position:relative;width:52px;height:30px;border:0;border-radius:30px;background:#140b06;box-shadow:inset 0 2px 5px #000,0 0 0 1px rgba(201,138,79,.5);flex-shrink:0}
+.a .inter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1d6,#c98a4f 55%,#5a2f12);transition:transform .2s}
+.a .inter[aria-pressed="true"]{background:linear-gradient(90deg,#c06a2c,#f3b065)}
+.a .inter[aria-pressed="true"]::after{transform:translateX(22px)}
+.a input[type=range]{width:100%;accent-color:#f3b065}
+.a .grande{text-align:center;padding:14px 0 6px}
+.a .grande small{color:#c9a27a}
+.a .grande b{display:block;font:800 48px/1 "Alegreya SC",serif;color:#fff1da;text-shadow:0 0 24px rgba(255,170,80,.5)}
+.a .teselas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.a .tesela{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(201,138,79,.3)}
+.a .tesela small{display:block;color:#a88d70;font-size:13px}
+.a .tesela b{font:800 24px/1.1 "Alegreya SC",serif;color:#ffe2b8}
+.a .jefe{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(201,138,79,.18)}
+.a .jefe:first-of-type{border-top:0}
+.a .jefe span{flex:1}
+.a .sello{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#4a2c3c,#24131c);box-shadow:inset 0 0 0 1.5px #b48ad8;color:#d8c4ff}
+.a .barra{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;align-items:center;gap:8px;margin:6px 0}
+.a .barra i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#c06a2c,#f3b065)}
+.a .barra svg{width:26px;height:26px}
+.a .barra em{font-style:normal;font-size:13px;color:#c9a27a;text-align:right}
+.a .creditos{text-align:center}
+.a .creditos dl{margin:18px 0 0}
+.a .creditos dt{font-size:13px;color:#a88d70}
+.a .creditos dd{margin:0 0 12px;font-weight:700}
+.a .velo-m .caja{background:linear-gradient(#3a2618,#1c110a);box-shadow:inset 0 1px 0 rgba(255,210,150,.25)}
+.a .destello{position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,220,150,.95),rgba(255,140,50,.55) 45%,rgba(20,8,3,.9) 100%)}
+.a .destello.va{animation:destello .75s ease-in-out}
+@keyframes destello{45%{opacity:1}}
+.a .scr.in{animation:aEntra .6s ease .25s both}
+@keyframes aEntra{from{opacity:0}}
+/* carga A */
+.a .carga{justify-content:center;align-items:center;text-align:center}
+.a .carga svg.cal{width:210px;height:190px;overflow:visible}
+.a .cae-g{animation:caeG 1.6s cubic-bezier(.5,0,.8,.4) both}
+@keyframes caeG{0%{transform:translateY(-150px);opacity:0}15%{opacity:1}80%{transform:translateY(0);opacity:1}100%{transform:translateY(8px) scale(.6);opacity:0}}
+.a .liquido{animation:enciende 2.4s ease both}
+@keyframes enciende{0%{filter:brightness(.4) saturate(.4)}100%{filter:brightness(1.15)}}
+.a .carga h1{font-size:44px;color:#ffd9a0;margin-top:10px;text-shadow:0 0 30px rgba(255,150,60,.4);animation:aEntra 1s ease 1.4s both}
+.a .progreso{width:180px;height:8px;margin:16px auto 6px;border-radius:8px;background:#0c0604;box-shadow:inset 0 1px 3px #000;overflow:hidden}
+.a .progreso i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#ff8a3d,#ffd27a);animation:llena 2.6s ease both}
+@keyframes llena{from{transform:scaleX(0)}}
+.a .carga p{color:#a88d70;font-size:14px;margin:0}
+
+/* ===== B · Grimorio ===== */
+.b .pantalla{background:#3a1d12;font-family:"Cormorant Garamond",Georgia,serif;color:#3a2414;font-size:18px}
+.b .scr{background:
+  radial-gradient(ellipse 120% 80% at 50% 50%,transparent 60%,rgba(120,70,30,.35)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .15  0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(#f3e6c8,#e6d2a8);padding:46px 22px 22px;transform-origin:left center;backface-visibility:hidden}
+.b h1,.b h2,.b h3{font-family:"Cormorant SC",Georgia,serif;color:#5a1e12}
+.b .portada{background:radial-gradient(ellipse at 50% 35%,#6b2f1c,#3a160c 75%);color:#e9c98a;justify-content:center;align-items:center;text-align:center}
+.b .marco-oro{position:absolute;inset:22px;border:2px solid #c9a052;border-radius:6px;box-shadow:inset 0 0 0 5px #3a160c,inset 0 0 0 6px rgba(201,160,82,.6);pointer-events:none}
+.b .portada h1{font-size:46px;color:#f1d391;text-shadow:0 2px 0 #2a0e06,0 0 18px rgba(241,211,145,.35);margin-top:18px}
+.b .portada p{margin:6px 0 0;font-style:italic;color:#d9b377}
+.b .lacre{width:110px;height:110px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.b .estampa{animation:estampa 1s cubic-bezier(.3,1.6,.6,1) .5s both}
+@keyframes estampa{from{transform:scale(2.4);opacity:0}}
+.b .portada .titulo{animation:aparece 1s ease 1.3s both}
+@keyframes aparece{from{opacity:0}}
+.b .vineta{display:block;margin:0 auto 4px;width:200px;height:120px}
+.b .indice{list-style:none;margin:6px 0 0;padding:0}
+.b .indice button{display:flex;align-items:baseline;gap:6px;width:100%;border:0;background:none;padding:9px 0;font:600 21px "Cormorant Garamond",serif;color:#3a2414;text-align:left}
+.b .indice button::after{content:"";order:2;flex:1;border-bottom:2px dotted rgba(90,30,18,.45);transform:translateY(-5px)}
+.b .indice button em{order:3;font-style:normal;font-family:"Cormorant SC",serif;color:#8a2a1a}
+.b .indice button span{order:1}
+.b .indice button small{display:block;font-size:15px;font-style:italic;color:#7a5a3a;font-weight:500}
+.b .indice .continuar span{color:#8a2a1a;font-weight:700}
+.b .rubrica{text-align:center;font-style:italic;color:#7a5a3a;margin:8px 0 0;font-size:16px}
+.b .cab{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.b .volver{border:0;background:none;color:#8a2a1a;font:italic 600 17px "Cormorant Garamond",serif;padding:8px 0}
+.b .cab h2{font-size:30px;flex:1;text-align:right}
+.b .filete{height:12px;margin:4px 0 10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='12'%3E%3Cpath d='M0 6h130M170 6h130' stroke='%235a1e12' stroke-width='1'/%3E%3Cpath d='M150 1l5 5-5 5-5-5z' fill='%235a1e12'/%3E%3C/svg%3E") center/100% 12px no-repeat}
+.b .opc{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid rgba(90,30,18,.2)}
+.b .opc span{flex:1;font-weight:600;font-size:19px}
+.b .opc small{display:block;font-style:italic;font-weight:500;font-size:15px;color:#7a5a3a}
+.b .inter{width:30px;height:30px;border:0;background:none;padding:0;flex-shrink:0}
+.b .inter svg{width:30px;height:30px}
+.b .inter .x{opacity:0;transition:opacity .2s}
+.b .inter[aria-pressed="true"] .x{opacity:1}
+.b input[type=range]{width:100%;accent-color:#8a2a1a}
+.b .boton{display:flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:4px;font:700 19px "Cormorant Garamond",serif;background:#8a2a1a;color:#f3e6c8;box-shadow:inset 0 0 0 2px #5a1e12,inset 0 0 0 4px rgba(243,230,200,.25)}
+.b .boton.sec{background:none;color:#8a2a1a;box-shadow:inset 0 0 0 1.5px #8a2a1a}
+.b .boton.peligro{background:#5a1e12}
+.b .libro{width:100%;border-collapse:collapse;font-size:18px;margin-top:4px}
+.b .libro td{padding:7px 0;border-bottom:1px solid rgba(90,30,18,.2)}
+.b .libro td:last-child{text-align:right;font-family:"Cormorant SC",serif;font-weight:700;font-size:21px;color:#5a1e12;white-space:nowrap}
+.b .gran{text-align:center;margin:6px 0 2px}
+.b .gran b{display:block;font:700 54px/1 "Cormorant SC",serif;color:#8a2a1a}
+.b .gran small{font-style:italic;color:#7a5a3a}
+.b .sellos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 4px;text-align:center;font-size:15px;line-height:1.2}
+.b .sellos svg{width:56px;height:56px;display:block;margin:0 auto 4px}
+.b .colofon{text-align:center}
+.b .colofon p{margin:0 0 10px}
+.b .colofon i{color:#7a5a3a}
+.b .velo-m .caja{background:linear-gradient(#f3e6c8,#e6d2a8);color:#3a2414;border-radius:4px 4px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.4)}
+.b .scr.in{animation:pagina .75s cubic-bezier(.3,.7,.3,1) both;z-index:5;box-shadow:-20px 0 40px rgba(0,0,0,.35)}
+.b .scr.out{display:flex;z-index:1}
+@keyframes pagina{from{transform:perspective(1100px) rotateY(-95deg)}}
+
+/* ===== C · Círculo de transmutación ===== */
+.c .pantalla{background:radial-gradient(ellipse 80% 55% at 50% 38%,#1f1a3a,#0b0a14 70%);font-family:"Alegreya Sans",sans-serif;color:#efe6d2}
+.c h1,.c h2,.c h3{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.04em}
+.c .circulo{display:block;width:280px;height:280px;margin:0 auto;overflow:visible}
+.c .traza{stroke-dasharray:1;stroke-dashoffset:1;animation:traza 1.8s ease forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+.c .gira{transform-origin:140px 140px;animation:gira 60s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.c .gira-inv{transform-origin:140px 140px;animation:gira 90s linear infinite reverse}
+.c .enciende{opacity:0;animation:enc .6s ease forwards}
+@keyframes enc{to{opacity:1}}
+.c .carga{justify-content:center;text-align:center}
+.c .carga h1{font-size:34px;color:#e8c170;margin-top:14px;text-shadow:0 0 20px rgba(232,193,112,.45);animation:aparece 1s ease 1.9s both}
+.c .carga p{margin:6px 0 0;color:#9a90b8;font-size:14px;animation:aparece 1s ease 2.1s both}
+.c .boton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:50px;font:700 15px "Cinzel",serif;letter-spacing:.06em;background:transparent;color:#e8c170;box-shadow:inset 0 0 0 1.5px rgba(232,193,112,.75)}
+.c .boton.prim{background:linear-gradient(#f0cf85,#c8953f);color:#1a1326;box-shadow:0 0 24px rgba(232,193,112,.45)}
+.c .boton.peligro{color:#ff9d8a;box-shadow:inset 0 0 0 1.5px rgba(255,140,120,.7)}
+.c .boton small{font:500 12px "Alegreya Sans",sans-serif;letter-spacing:0;opacity:.85}
+.c .botones{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.c .esquinas{position:absolute;top:44px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:2}
+.c .esq{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(232,193,112,.08);box-shadow:inset 0 0 0 1px rgba(232,193,112,.5);color:#e8c170}
+.c .titulo-c{text-align:center;margin:-6px 0 6px}
+.c .titulo-c h1{font-size:32px;color:#e8c170}
+.c .titulo-c p{margin:0;color:#9a90b8;font-size:14px}
+.c .pie-c{display:flex;justify-content:center;gap:18px;margin-top:12px}
+.c .pie-c button{border:0;background:none;color:#9a90b8;font-size:14px;padding:6px 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(154,144,184,.4)}
+.c .cab{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.c .volver{width:42px;height:42px;border:0;border-radius:50%;display:grid;place-items:center;background:none;box-shadow:inset 0 0 0 1px rgba(232,193,112,.5);color:#e8c170}
+.c .cab h2{font-size:22px;color:#e8c170}
+.c .opc{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid rgba(232,193,112,.15)}
+.c .opc span{flex:1;font-weight:700}
+.c .opc small{display:block;font-weight:400;color:#9a90b8;font-size:13px}
+.c .inter{width:34px;height:34px;border:0;background:none;padding:0;flex-shrink:0}
+.c .inter svg{width:34px;height:34px}
+.c .inter .lleno{opacity:0;transition:opacity .25s}
+.c .inter[aria-pressed="true"] .lleno{opacity:1}
+.c .inter[aria-pressed="true"]{filter:drop-shadow(0 0 6px rgba(232,193,112,.7))}
+.c input[type=range]{width:100%;accent-color:#e8c170}
+.c .seccion{font:700 12px "Cinzel",serif;letter-spacing:.12em;color:#9a90b8;margin:14px 0 0}
+.c .constelacion{display:block;width:100%;height:250px}
+.c .lista-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;margin-top:6px}
+.c .lista-c div{display:flex;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid rgba(232,193,112,.15);font-size:14.5px;color:#c8bfdc}
+.c .lista-c b{color:#e8c170;font-variant-numeric:tabular-nums}
+.c .creditos{text-align:center}
+.c .creditos dl{margin:14px 0 0}
+.c .creditos dt{font:700 11px "Cinzel",serif;letter-spacing:.12em;color:#9a90b8}
+.c .creditos dd{margin:2px 0 12px}
+.c .velo-m .caja{background:linear-gradient(#211b3c,#120f22);box-shadow:inset 0 1px 0 rgba(232,193,112,.4)}
+.c .scr.in{animation:cEntra .7s cubic-bezier(.2,.8,.2,1) both}
+.c .scr.out{display:flex;animation:cSale .45s ease both}
+@keyframes cEntra{from{opacity:0;transform:scale(1.18) rotate(6deg);filter:blur(6px)}}
+@keyframes cSale{to{opacity:0;transform:scale(.85) rotate(-5deg)}}
+
+/* partida (común) */
+.partida{justify-content:center;align-items:center;text-align:center;gap:10px}
+.mini-tab{display:grid;grid-template-columns:repeat(4,44px);gap:5px;padding:10px;border-radius:14px;background:linear-gradient(135deg,#f2c08a,#c98a4f 30%,#7a4522 65%,#d39459)}
+.mini-tab span{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,#170c06,#2f1b0e);box-shadow:inset 0 3px 5px rgba(0,0,0,.8)}
+.mini-tab svg{width:76%;height:76%}
+
+/* ---------- Comparación ---------- */
+.comparar{background:linear-gradient(#120a06,#1a100a)}
+.comparar h2{font-size:clamp(28px,3.4vw,38px);color:#ffd9a0}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.tarjeta{padding:18px;border-radius:18px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(201,138,79,.3)}
+.tarjeta h3{font-size:21px;color:#ffe2b8}
+.tarjeta p{margin:6px 0 0;color:var(--mut);font-size:15.5px}
+.tarjeta .mas{color:#cfe3b0}
+.tarjeta .menos{color:#f0b7a4}
+.tarjeta.reco{box-shadow:inset 0 0 0 2px var(--ambar),0 0 26px rgba(255,170,80,.2)}
+.sello-reco{display:inline-block;margin-top:2px;font-size:13px;font-weight:800;color:#2b1408;background:var(--ambar);border-radius:99px;padding:2px 10px}
+.comun{margin-top:22px;color:var(--mut);max-width:76ch}
+.comun b{color:var(--ink)}
+.opinion{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:22px}
+textarea{width:100%;min-height:120px;font:16px/1.45 "Alegreya Sans",sans-serif;border-radius:14px;border:1px solid rgba(201,138,79,.45);background:rgba(0,0,0,.3);color:var(--ink);padding:12px;resize:vertical}
+label{display:block;font-weight:800;margin-bottom:6px}
+.copiar{margin-top:10px;border:0;border-radius:14px;min-height:48px;padding:0 20px;font-weight:800;background:linear-gradient(#f3b065,#c06a2c);color:#2b1408}
+#salida{display:none;margin-top:10px}
+#salida.on{display:block}
+@media(max-width:900px){.tres,.opinion{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<section class="band cabeza">
+  <div class="wrap">
+    <h1>Menú de inicio</h1>
+    <p class="lede">Tres direcciones para todo lo que ves al abrir Transmuta: carga, inicio, ajustes, estadísticas, créditos y la transición al entrar en partida. Los tres móviles funcionan: toca los botones, los interruptores y el deslizador.</p>
+    <div class="pestanas" role="tablist" id="pestanas">
+      <button class="pestana" role="tab" data-m="a" aria-selected="true">A · Taller de cobre<small>Continúa el taller vivo</small></button>
+      <button class="pestana" role="tab" data-m="b" aria-selected="false">B · Grimorio<small>El juego como libro de recetas</small></button>
+      <button class="pestana" role="tab" data-m="c" aria-selected="false">C · Círculo de transmutación<small>Oro sobre noche, místico</small></button>
+    </div>
+    <div class="escenario">
+      <div class="movil" id="movil"><div class="pantalla" id="pantalla"></div></div>
+      <div class="ficha" id="ficha"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band comparar">
+  <div class="wrap">
+    <h2>Cuál elegir</h2>
+    <div class="tres">
+      <div class="tarjeta reco"><span class="sello-reco">Mi recomendación</span><h3>A · Taller de cobre</h3>
+        <p class="mas">A favor: es la misma mesa, cobre y gemas que ya tiene el tablero, así que el juego se siente de una pieza. Lo más fácil de leer en el móvil.</p>
+        <p class="menos">En contra: es la menos sorprendente; no añade una idea nueva.</p></div>
+      <div class="tarjeta"><h3>B · Grimorio</h3>
+        <p class="mas">A favor: la más original y con más personalidad; el índice y el registro manuscrito encajan con tu gusto por la ambientación.</p>
+        <p class="menos">En contra: pergamino claro frente a un tablero oscuro; el salto al entrar en partida se nota. El paso de página cansa si se repite mucho.</p></div>
+      <div class="tarjeta"><h3>C · Círculo de transmutación</h3>
+        <p class="mas">A favor: la portada más llamativa; el círculo con las seis gemas resume el juego de un vistazo.</p>
+        <p class="menos">En contra: el índigo y el oro se alejan de la madera y el cobre; habría que retocar el tablero para casar. Riesgo de parecer un juego de cartas místico más.</p></div>
+    </div>
+    <p class="comun"><b>Igual en las tres:</b> Ajustes con sonido y vibración por separado, volumen de efectos, reducir animaciones, repetir el tutorial y borrar datos con confirmación; Estadísticas con mejor esencia, partidas, victorias, racha, reacciones triples, jefes vencidos e ingredientes más usados; Créditos con la versión. Las cifras son de ejemplo. También se pueden mezclar: por ejemplo, el inicio de C con los ajustes de A.</p>
+    <div class="opinion">
+      <div><label for="nota">Tu elección y qué cambiarías</label><textarea id="nota" placeholder="Por ejemplo: la A, pero con el paso de página de la B…"></textarea>
+        <button type="button" class="copiar" id="copiar">Copiar mi elección</button>
+        <div id="salida"><textarea id="salida-txt" readonly aria-label="Texto para copiar"></textarea></div></div>
+      <div><p class="comun" style="margin-top:0">Pega el texto copiado en el chat. Si el portapapeles no funciona en tu navegador, aparecerá el texto para seleccionarlo a mano.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+/* ---------- color ---------- */
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const toHex = (c) => '#' + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const shade = (h, t) => { const c = hex(h); return toHex(c.map((v) => (t >= 0 ? v + (255 - v) * t : v * (1 + t)))); };
+
+/* ---------- gemas talladas ---------- */
+const ING = [
+  { n: 'Fuego', corte: 'Rubí triangular', base: '#e0302a', nota: 1046.5 },
+  { n: 'Agua', corte: 'Zafiro en lágrima', base: '#2a78de', nota: 1174.7 },
+  { n: 'Aire', corte: 'Citrino hexagonal', base: '#f2cf3f', nota: 1318.5 },
+  { n: 'Tierra', corte: 'Esmeralda escalonada', base: '#157a40', nota: 1568.0 },
+  { n: 'Sal', corte: 'Perla', base: '#efe8df', nota: 1760.0 },
+  { n: 'Azufre', corte: 'Ámbar en rombo', base: '#ff7410', nota: 2093.0 },
+];
+const SYM = [
+  'M50 14L86 78H14Z', 'M14 22H86L50 86Z', 'M50 14L86 78H14Z M10 58H90', 'M14 22H86L50 86Z M10 42H90',
+  'M50 16A34 34 0 1 1 49.9 16Z M14 50H86', 'M50 8L76 50H24Z M50 50V94 M32 72H68',
+];
+const teardrop = () => {
+  const pts = [];
+  for (let k = 0; k < 18; k++) {
+    const t = (k / 18) * Math.PI * 2;
+    pts.push([50 + 37 * Math.sin(t) * Math.sin(t / 2), 7 + 86 * (1 - Math.cos(t)) / 2]);
+  }
+  return pts;
+};
+const SHAPES = [
+  { pts: [[50, 7], [94, 85], [6, 85]], c: [50, 60], rings: [0.74, 0.46], star: true, glow: '#ffc25a' },
+  { pts: teardrop(), c: [50, 60], rings: [0.55] },
+  { pts: Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 3; return [50 + 44 * Math.cos(a), 51 + 44 * Math.sin(a)]; }), c: [50, 51], rings: [0.55] },
+  { pts: [[27, 10], [73, 10], [90, 27], [90, 73], [73, 90], [27, 90], [10, 73], [10, 27]], c: [50, 50], rings: [0.78, 0.55] },
+  null,
+  { pts: [[50, 4], [92, 50], [50, 96], [8, 50]], c: [50, 50], rings: [0.48], glow: '#ffe08a' },
+];
+const LIGHT = -2.3; // luz desde arriba a la izquierda
+function gemSvg(i, uid) {
+  const g = ING[i], b = g.base;
+  // Símbolo grabado: surco oscuro ancho + halo + filo de luz, para que se lea a tamaño pequeño.
+  const SC = 0.32, [sx, sy] = SHAPES[i] ? SHAPES[i].c : [50, 50];
+  const sp = (stroke, op, w, dx = 0, dy = 0) => `<path d="${SYM[i]}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" transform="translate(${dx} ${dy})"/>`;
+  const sym = `<g transform="translate(${sx - 50 * SC} ${sy - 50 * SC}) scale(${SC})">${sp(shade(b, 0.6), '.35', 4.6)}${sp(shade(b, -0.75), '.95', 3)}${sp('#fff', '.9', 1.1, 2.2, 3)}</g>`;
+  if (!SHAPES[i]) {
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="${g.n}"><defs>
+      <radialGradient id="p${uid}" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe8df"/><stop offset=".85" stop-color="#b9aeb8"/><stop offset="1" stop-color="#8d8294"/></radialGradient>
+      <linearGradient id="i${uid}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd6f0" stop-opacity=".0"/><stop offset=".4" stop-color="#d6f0ff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff2c8" stop-opacity=".35"/><stop offset="1" stop-color="#ffd6f0" stop-opacity="0"/></linearGradient></defs>
+      <circle cx="50" cy="50" r="40" fill="url(#p${uid})"/><circle cx="50" cy="50" r="40" fill="url(#i${uid})"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#6f6574" stroke-opacity=".5" stroke-width="1.5"/>
+      ${sym}<ellipse cx="36" cy="32" rx="11" ry="7" fill="#fff" opacity=".85" transform="rotate(-30 36 32)"/><circle cx="62" cy="70" r="3" fill="#fff" opacity=".35"/></svg>`;
+  }
+  const S = SHAPES[i], [cx, cy] = S.c, n = S.pts.length;
+  const ring = (s) => S.pts.map(([x, y]) => [cx + (x - cx) * s, cy + (y - cy) * s]);
+  const levels = [S.pts, ...S.rings.map(ring)];
+  let facets = '';
+  for (let L = 0; L < levels.length - 1; L++) {
+    const A = levels[L], B = levels[L + 1];
+    for (let k = 0; k < n; k++) {
+      const k2 = (k + 1) % n;
+      const mx = (A[k][0] + A[k2][0]) / 2, my = (A[k][1] + A[k2][1]) / 2;
+      const ang = Math.atan2(my - cy, mx - cx);
+      const light = Math.cos(ang - LIGHT);
+      const tone = shade(b, light * 0.42 - 0.12 - L * 0.04);
+      facets += `<path d="M${A[k]} L${A[k2]} L${B[k2]} L${B[k]}Z" fill="${tone}"/>`;
+    }
+  }
+  const table = levels[levels.length - 1];
+  const outline = S.pts.map((p) => p.join(',')).join(' ');
+  const hl = table.slice(0, Math.max(2, Math.floor(n / 3)));
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${g.n}"><defs>
+    <linearGradient id="t${uid}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${shade(b, 0.55)}"/><stop offset=".5" stop-color="${shade(b, 0.1)}"/><stop offset="1" stop-color="${shade(b, -0.25)}"/></linearGradient>${S.glow ? `<radialGradient id="b${uid}"><stop offset="0" stop-color="#fff6d8"/><stop offset=".4" stop-color="${S.glow}" stop-opacity=".85"/><stop offset="1" stop-color="${S.glow}" stop-opacity="0"/></radialGradient>` : ''}</defs>
+    <polygon points="${outline}" fill="${shade(b, -0.35)}"/>
+    ${facets}
+    <polygon points="${table.map((p) => p.join(',')).join(' ')}" fill="url(#t${uid})"/>
+    ${S.star ? table.map((a, k) => { const b2 = table[(k + 1) % n], m = [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2]; return `<polygon points="${[a, m, S.c].join(' ')}" fill="#fff" fill-opacity=".3"/><polygon points="${[m, b2, S.c].join(' ')}" fill="#000" fill-opacity=".26"/>`; }).join('') : ''}
+    ${S.glow ? `<circle cx="${cx}" cy="${cy}" r="${(table.reduce((s2, [x, y]) => s2 + Math.hypot(x - cx, y - cy), 0) / n) * 1.05}" fill="url(#b${uid})"/>` : ''}
+    ${sym}
+    <polyline points="${hl.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+    <polygon points="${outline}" fill="none" stroke="${shade(b, -0.65)}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M${S.pts[0][0] - 1} ${S.pts[0][1] + 6}l-3 7" stroke="#fff" stroke-opacity=".9" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+}
+let uidc = 0;
+const gem = (i) => gemSvg(i, 'g' + uidc++);
+
+
+/* ---------- datos de ejemplo ---------- */
+const ST = { mejor: 18420, partidas: 14, victorias: 3, racha: 7, triples: 22, tableros: 61, errores: 37, tiempo: '6 h 40 min',
+  jefes: [['La Niebla', 3, 4], ['La Balanza Corrupta', 2, 3], ['El Homúnculo', 0, 1]], uso: [212, 198, 205, 190, 121, 117] };
+const fmt = (n) => n.toLocaleString('es-ES');
+const P = {
+  atras: '<path d="M20 6l-10 10 10 10"/>',
+  ajustes: '<circle cx="16" cy="16" r="4.5"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/>',
+  estad: '<path d="M5 27h22M8 27V17M14 27V9M20 27V13M26 27V5"/>',
+  cred: '<path d="M4 6c4-1 8-1 12 2 4-3 8-3 12-2v20c-4-1-8-1-12 2-4-3-8-3-12-2z M16 8v20"/>',
+  niebla: '<path d="M6 6h20v20H6z M6 12.7h20 M6 19.3h20 M12.7 6v20 M19.3 6v20"/>',
+  balanza: '<path d="M16 4v23 M10 28h12 M5 12l22-5 M5 12l-3.5 8h7z M27 7l-3.5 8h7z"/>',
+  homunculo: '<path d="M12.5 3h7 M13.5 3v7L6 24a3 3 0 0 0 3 4h14a3 3 0 0 0 3-4l-7.5-14V3 M16 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>',
+};
+const ico = (k, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
+const JEF = ['niebla', 'balanza', 'homunculo'];
+const miniTab = () => `<div class="mini-tab">${[0, 1, 2, 3, 2, 3, 0, 1, 1, 0, 3, 2, 3, 2, 1, 0].map((v, i) => `<span>${[0, 5, 6, 10, 15].includes(i) ? '' : gem(v)}</span>`).join('')}</div>`;
+const confirmar = (cls) => `<div class="velo-m" data-velo><div class="caja"><h3 style="font-size:22px">¿Borrar todos los datos?</h3><p style="margin:6px 0 0">Se perderán la partida en curso, las estadísticas y los ajustes. No se puede deshacer.</p><div class="fila-btn"><button class="boton ${cls}" data-cerrar>Cancelar</button><button class="boton peligro" data-cerrar>Borrar</button></div></div></div>`;
+
+/* ---------- A · Taller de cobre ---------- */
+let nid = 0;
+function calderoA(carga) {
+  const u = 'k' + nid++;
+  const gems = carga
+    ? [0, 1, 2, 3, 4, 5].map((k) => `<g class="cae-g" style="animation-delay:${0.15 + k * 0.2}s"><svg x="${88 + ((k % 3) - 1) * 26}" y="20" width="34" height="34">${gem(k)}</svg></g>`).join('')
+    : [[6, 18, 0], [168, 10, 1], [0, 92, 2], [176, 88, 3], [52, -6, 4], [128, -10, 5]].map(([x, y, k], n) => `<g style="animation:flotaG 5s ease-in-out ${-n * 0.8}s infinite"><svg x="${x}" y="${y}" width="34" height="34">${gem(k)}</svg></g>`).join('');
+  return `<svg class="cal" viewBox="0 0 210 190" aria-hidden="true"><defs>
+    <radialGradient id="aHalo${u}" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#ffb35c" stop-opacity=".5"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="aCob${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c08a"/><stop offset=".35" stop-color="#c98a4f"/><stop offset=".75" stop-color="#7a4522"/><stop offset="1" stop-color="#3d200e"/></linearGradient>
+    <radialGradient id="aLiq${u}" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff1b8"/><stop offset=".4" stop-color="#ffb347"/><stop offset="1" stop-color="#c2561c"/></radialGradient></defs>
+    <ellipse cx="105" cy="110" rx="105" ry="80" fill="url(#aHalo${u})"/>
+    <ellipse cx="105" cy="180" rx="70" ry="7" fill="#000" opacity=".45"/>
+    <path d="M65 165l-8 14M145 165l8 14" stroke="#5a3218" stroke-width="7" stroke-linecap="round"/>
+    <path d="M42 100h126c0 45-28 74-63 74S42 145 42 100z" fill="url(#aCob${u})"/>
+    <path d="M52 112c4 28 23 50 53 54" fill="none" stroke="#ffd9a6" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="105" cy="100" rx="68" ry="13" fill="#5a3218"/>
+    <ellipse class="liquido" cx="105" cy="99" rx="61" ry="10" fill="url(#aLiq${u})"/>
+    ${gems}</svg>`;
+}
+const A = {
+  nombre: 'A · Taller de cobre',
+  idea: 'Todo es parte del taller: el caldero de la portada, placas de cobre remachadas para ajustes, estadísticas y créditos, e interruptores con botón de latón. Al entrar en partida, un fogonazo de luz de vela.',
+  puntos: ['Carga: las seis gemas caen al caldero y se enciende.', 'Inicio: Continuar muestra en qué tablero vas.', 'Estadísticas: cifras grandes, sellos de jefes y barras de ingredientes.', 'Transición: fundido con destello de vela.'],
+  html: () => `
+  <div class="scr carga" data-s="carga">${calderoA(true)}<h1>Transmuta</h1><div class="progreso"><i></i></div><p>Encendiendo el fuego…</p></div>
+  <div class="scr" data-s="inicio" style="padding-top:40px">
+    <div style="display:flex;justify-content:center">${calderoA(false)}</div>
+    <h1 style="text-align:center;font-size:44px;color:#ffd9a0;margin-top:-6px;text-shadow:0 0 26px rgba(255,150,60,.35)">Transmuta</h1>
+    <p style="text-align:center;margin:2px 0 14px;color:#c9b190">Sudoku alquímico con reactivos · Récord ${fmt(ST.mejor)}</p>
+    <div class="botones"><button class="boton" data-go="partida">Continuar partida<small>· Círculo II, tablero 2</small></button>
+      <button class="boton sec" data-go="partida">Nueva partida</button></div>
+    <div class="placas"><button class="placa" data-go="ajustes">${ico('ajustes')}Ajustes</button><button class="placa" data-go="estadisticas">${ico('estad')}Estadísticas</button><button class="placa" data-go="creditos">${ico('cred')}Créditos</button></div>
+    <button class="boton sec" style="margin-top:10px;min-height:44px;font-size:15px">Cómo se juega</button>
+  </div>
+  <div class="scr" data-s="ajustes">
+    <div class="cab"><button class="volver" data-go="inicio" aria-label="Volver">${ico('atras')}</button><h2>Ajustes</h2></div>
+    <div class="panel"><h3>Sonido</h3>
+      <div class="opc"><span>Efectos de sonido</span><button class="inter" aria-pressed="true" aria-label="Efectos de sonido"></button></div>
+      <div class="opc"><span>Volumen<small>Golpe de reacción incluido</small></span></div>
+      <input type="range" min="0" max="100" value="70" aria-label="Volumen de efectos" style="margin:0 0 12px">
+      <div class="opc"><span>Vibración<small>Solo en Android</small></span><button class="inter" aria-pressed="true" aria-label="Vibración"></button></div></div>
+    <div class="panel"><h3>Pantalla</h3>
+      <div class="opc"><span>Reducir animaciones<small>Sin ascuas, chispas ni destellos</small></span><button class="inter" aria-pressed="false" aria-label="Reducir animaciones"></button></div></div>
+    <div class="panel" style="padding:12px 14px"><button class="boton sec" style="width:100%">Repetir el tutorial</button><button class="boton peligro" style="width:100%;margin-top:8px" data-abre>Borrar datos</button></div>
+  </div>
+  <div class="scr" data-s="estadisticas">
+    <div class="cab"><button class="volver" data-go="inicio" aria-label="Volver">${ico('atras')}</button><h2>Estadísticas</h2></div>
+    <div class="grande"><small>Mejor esencia en una partida</small><b class="cifra">${fmt(ST.mejor)}</b></div>
+    <div class="teselas">
+      <div class="tesela"><small>Partidas</small><b class="cifra">${ST.partidas}</b></div>
+      <div class="tesela"><small>Victorias</small><b class="cifra">${ST.victorias}</b> <small style="display:inline">${Math.round(ST.victorias / ST.partidas * 100)} %</small></div>
+      <div class="tesela"><small>Mejor racha</small><b class="cifra">×${ST.racha}</b></div>
+      <div class="tesela"><small>Reacciones triples</small><b class="cifra">${ST.triples}</b></div>
+      <div class="tesela"><small>Tableros superados</small><b class="cifra">${ST.tableros}</b></div>
+      <div class="tesela"><small>Tiempo jugado</small><b style="font-size:19px">${ST.tiempo}</b></div></div>
+    <div class="panel"><h3>Jefes vencidos</h3>${ST.jefes.map(([n, v, t], k) => `<div class="jefe"><i class="sello">${ico(JEF[k])}</i><span>${n}</span><b class="cifra">${v} de ${t}</b></div>`).join('')}</div>
+    <div class="panel" style="padding-bottom:10px"><h3>Ingredientes más colocados</h3>${ST.uso.map((u, k) => `<div class="barra">${gem(k)}<i style="width:${(u / 212) * 100}%"></i><em class="cifra">${u}</em></div>`).join('')}</div>
+  </div>
+  <div class="scr creditos" data-s="creditos">
+    <div class="cab"><button class="volver" data-go="inicio" aria-label="Volver">${ico('atras')}</button><h2>Créditos</h2></div>
+    <div style="display:flex;justify-content:center;margin-top:6px">${calderoA(false)}</div>
+    <h1 style="font-size:34px;color:#ffd9a0">Transmuta</h1><p style="margin:2px 0 0;color:#a88d70">Versión 1.3 · diciembre de 2026</p>
+    <dl><dt>Diseño y dirección</dt><dd>Nacho</dd><dt>Programación</dt><dd>Hecho con Claude</dd><dt>Arte</dt><dd>Dibujado a mano en SVG y código</dd><dt>Sonido</dt><dd>Sintetizado en el navegador</dd><dt>Tipografías</dt><dd>Alegreya SC y Alegreya Sans (licencia OFL)</dd></dl>
+    <p style="color:#ffcf7d;font-family:'Alegreya SC',serif;font-size:19px;margin:4px 0 0">Gracias por jugar</p>
+  </div>
+  <div class="scr partida" data-s="partida"><p style="margin:0;color:#c9a27a">Así entraría en la partida</p>${miniTab()}<button class="boton sec" data-go="inicio" style="padding:0 20px">Volver al inicio</button></div>
+  ${confirmar('sec')}<div class="destello"></div>`,
+};
+
+/* ---------- B · Grimorio ---------- */
+const lacre = (estampa, u = 'l' + nid++) => `<svg class="lacre ${estampa ? 'estampa' : ''}" viewBox="0 0 110 110" aria-hidden="true"><defs><radialGradient id="bLac${u}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d0483a"/><stop offset=".6" stop-color="#9a2418"/><stop offset="1" stop-color="#5e120a"/></radialGradient></defs>
+  <path d="M55 6c9 3 14-2 22 4s5 13 12 19 11 9 9 19-8 12-6 21-4 15-13 18-12 9-22 9-14-6-23-9-13-8-14-18-7-12-6-21 7-11 10-19 3-15 11-20 13 0 20-3z" fill="url(#bLac${u})"/>
+  <circle cx="55" cy="55" r="33" fill="none" stroke="#5e120a" stroke-width="2.5"/><circle cx="55" cy="55" r="28" fill="none" stroke="#e66a55" stroke-opacity=".35" stroke-width="1"/>
+  <path d="M55 33L74 66H36Z M55 33v-4 M42 56h26" fill="none" stroke="#f0a090" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></svg>`;
+const vineta = () => `<svg class="vineta" viewBox="0 0 200 120" aria-hidden="true">
+  <g fill="none" stroke="#3a2414" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 64h80c0 30-18 46-40 46S60 94 60 64z"/><ellipse cx="100" cy="64" rx="44" ry="8"/>
+  <path d="M70 76c3 16 14 26 30 28M75 70h50" opacity=".5"/><path d="M76 108l-6 9M124 108l6 9"/>
+  <path d="M82 52c0-6 5-6 5-12M100 50c0-7 6-7 6-14M118 52c0-6 5-6 5-12" opacity=".7"/>
+  <path d="M10 60c20-4 28 6 40 2M150 62c12 4 20-6 40-2" opacity=".5"/></g>
+  ${[[22, 22, 0], [58, 6, 1], [126, 6, 2], [160, 22, 3]].map(([x, y, k]) => `<svg x="${x}" y="${y}" width="22" height="22">${gem(k)}</svg>`).join('')}</svg>`;
+const casilla = () => '<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="4" width="22" height="22" fill="none" stroke="#3a2414" stroke-width="1.8" rx="1" transform="rotate(-2 15 15)"/><path class="x" d="M8 15l5 6 10-13" fill="none" stroke="#8a2a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const B = {
+  nombre: 'B · Grimorio',
+  idea: 'El juego es un libro de recetas alquímicas. La portada es de cuero con un sello de lacre, el menú es el índice, las estadísticas son el registro del alquimista y los créditos, el colofón. Cada pantalla entra pasando la página.',
+  puntos: ['Carga: el sello de lacre se estampa en la portada.', 'Inicio: índice con números de capítulo y viñeta a tinta.', 'Ajustes: casillas marcadas a pluma.', 'Transición: paso de página.'],
+  html: () => `
+  <div class="scr portada carga" data-s="carga"><div class="marco-oro"></div>${lacre(true)}<div class="titulo"><h1>Transmuta</h1><p>Libro de la gran obra</p></div></div>
+  <div class="scr" data-s="inicio">
+    ${vineta()}
+    <h1 style="text-align:center;font-size:40px">Transmuta</h1>
+    <div class="filete"></div>
+    <ul class="indice">
+      <li><button class="continuar" data-go="partida"><span>Continuar la obra<small>Albedo, segundo tablero</small></span><em>II</em></button></li>
+      <li><button data-go="partida"><span>Comenzar de nuevo</span><em>I</em></button></li>
+      <li><button><span>Cómo se juega</span><em>III</em></button></li>
+      <li><button data-go="ajustes"><span>Ajustes</span><em>IV</em></button></li>
+      <li><button data-go="estadisticas"><span>Registro del alquimista</span><em>V</em></button></li>
+      <li><button data-go="creditos"><span>Colofón</span><em>VI</em></button></li>
+    </ul>
+    <p class="rubrica">Mejor obra: ${fmt(ST.mejor)} de esencia</p>
+  </div>
+  <div class="scr" data-s="ajustes">
+    <div class="cab"><button class="volver" data-go="inicio">‹ Índice</button><h2>Ajustes</h2></div><div class="filete"></div>
+    <div class="opc"><span>Efectos de sonido</span><button class="inter" aria-pressed="true" aria-label="Efectos de sonido">${casilla()}</button></div>
+    <div class="opc" style="border:0"><span>Volumen</span></div><input type="range" min="0" max="100" value="70" aria-label="Volumen de efectos">
+    <div class="opc"><span>Vibración<small>Solo en Android</small></span><button class="inter" aria-pressed="true" aria-label="Vibración">${casilla()}</button></div>
+    <div class="opc"><span>Reducir animaciones<small>Sin ascuas, chispas ni pasos de página</small></span><button class="inter" aria-pressed="false" aria-label="Reducir animaciones">${casilla()}</button></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px"><button class="boton sec">Repetir el tutorial</button><button class="boton peligro" data-abre>Borrar datos</button></div>
+  </div>
+  <div class="scr" data-s="estadisticas">
+    <div class="cab"><button class="volver" data-go="inicio">‹ Índice</button><h2>Registro</h2></div><div class="filete"></div>
+    <div class="gran"><small>La mejor obra</small><b class="cifra">${fmt(ST.mejor)}</b><small>de esencia</small></div>
+    <table class="libro"><tbody>
+      <tr><td>Obras comenzadas</td><td>${ST.partidas}</td></tr><tr><td>Obras completadas</td><td>${ST.victorias}</td></tr>
+      <tr><td>Racha más larga</td><td>×${ST.racha}</td></tr><tr><td>Reacciones triples</td><td>${ST.triples}</td></tr>
+      <tr><td>Tableros superados</td><td>${ST.tableros}</td></tr><tr><td>Tiempo en el taller</td><td>${ST.tiempo}</td></tr></tbody></table>
+    <h3 style="text-align:center;font-size:20px;margin-top:14px">Jefes vencidos</h3>
+    <div class="sellos">${ST.jefes.map(([n, v, t]) => `<div>${lacre(false).replace('class="lacre "', `class="" style="${v ? '' : 'filter:grayscale(1) opacity(.45)'}"`)}${n}<br><b>${v} de ${t}</b></div>`).join('')}</div>
+  </div>
+  <div class="scr colofon" data-s="creditos">
+    <div class="cab"><button class="volver" data-go="inicio">‹ Índice</button><h2>Colofón</h2></div><div class="filete"></div>
+    <p style="margin-top:10px"><i>Este libro de la gran obra se compuso en diciembre de 2026.</i></p>
+    <p>Lo ideó y dirigió<br><b style="font-size:22px">Nacho</b></p>
+    <p>Se programó con<br><b style="font-size:22px">Claude</b></p>
+    <p>Sus grabados se dibujaron a mano en SVG,<br>y sus sonidos se sintetizan en el navegador.</p>
+    <p><i>Compuesto en Cormorant Garamond.</i></p>
+    <div style="display:flex;justify-content:center;margin:6px 0">${lacre(false)}</div>
+    <p><i>Versión 1.3</i></p>
+  </div>
+  <div class="scr partida" data-s="partida"><p style="margin:0;font-style:italic">Así entraría en la partida</p>${miniTab()}<button class="boton sec" data-go="inicio" style="padding:0 20px">Volver al índice</button></div>
+  ${confirmar('sec')}`,
+};
+
+/* ---------- C · Círculo de transmutación ---------- */
+function circulo(carga) {
+  const u = 'c' + nid++;
+  const R = 104, pts = [0, 1, 2, 3, 4, 5].map((k) => { const a = -Math.PI / 2 + k * Math.PI / 3; return [140 + R * Math.cos(a), 140 + R * Math.sin(a)]; });
+  const tr = carga ? ' class="traza" pathLength="1"' : '';
+  const hex = `M${pts.map((p) => p.join(' ')).join('L')}Z`;
+  const tri1 = `M${[0, 2, 4].map((k) => pts[k].join(' ')).join('L')}Z`, tri2 = `M${[1, 3, 5].map((k) => pts[k].join(' ')).join('L')}Z`;
+  const ticks = Array.from({ length: 48 }, (_, k) => { const a = k * Math.PI / 24, r1 = 128, r2 = k % 4 ? 124 : 119; return `M${140 + r1 * Math.cos(a)} ${140 + r1 * Math.sin(a)}L${140 + r2 * Math.cos(a)} ${140 + r2 * Math.sin(a)}`; }).join('');
+  return `<svg class="circulo" viewBox="0 0 280 280" aria-hidden="true"><defs><radialGradient id="cHalo${u}"><stop offset="0" stop-color="#e8c170" stop-opacity=".35"/><stop offset="1" stop-color="#e8c170" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="140" cy="140" r="70" fill="url(#cHalo${u})"/>
+    <g fill="none" stroke="#e8c170" stroke-linecap="round">
+      <g class="gira"><circle cx="140" cy="140" r="132"${tr} stroke-width="1.6"/><path d="${ticks}" stroke-width="1.2" opacity=".7"/></g>
+      <g class="gira-inv"><circle cx="140" cy="140" r="${R}"${tr} stroke-width="1.2" opacity=".8"/><path d="${hex}"${tr} stroke-width="1" opacity=".55"/><path d="${tri1}"${tr} stroke-width="1.3"/><path d="${tri2}"${tr} stroke-width="1.3"/></g>
+      <circle cx="140" cy="140" r="46"${tr} stroke-width="1.2" opacity=".7"/>
+    </g>
+    ${pts.map(([x, y], k) => `<g${carga ? ` class="enciende" style="animation-delay:${0.9 + k * 0.15}s"` : ''}><circle cx="${x}" cy="${y}" r="20" fill="#0b0a14" stroke="#e8c170" stroke-width="1.2"/><svg x="${x - 15}" y="${y - 15}" width="30" height="30" style="filter:drop-shadow(0 0 6px ${['#ff7a45', '#5aa8ff', '#ffe066', '#6fdc6f', '#e8eef4', '#ffb340'][k]})">${gem(k)}</svg></g>`).join('')}
+    <path d="M140 116L160 150H120Z M140 116v-6 M126 140h28" fill="none" stroke="#e8c170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${carga ? ' class="enciende" style="animation-delay:1.8s"' : ''}/></svg>`;
+}
+const runa = () => '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#e8c170" stroke-width="1.4"/><path d="M17 6L27 23H7Z" fill="none" stroke="#e8c170" stroke-width="1.2" opacity=".6"/><circle class="lleno" cx="17" cy="17" r="8" fill="#e8c170"/></svg>';
+function constelacion() {
+  const nodes = [[60, 60, 'Partidas', ST.partidas], [170, 40, 'Victorias', ST.victorias], [250, 90, 'Racha', '×' + ST.racha], [200, 170, 'Triples', ST.triples], [90, 190, 'Jefes', 5], [40, 130, 'Tableros', ST.tableros]];
+  const lines = nodes.map((n, k) => { const m = nodes[(k + 1) % nodes.length]; return `M${n[0]} ${n[1]}L${m[0]} ${m[1]}`; }).join('');
+  return `<svg class="constelacion" viewBox="0 0 300 230" aria-label="Constelación de estadísticas"><path d="${lines}" stroke="#e8c170" stroke-opacity=".35" stroke-dasharray="3 5" fill="none"/>
+    ${nodes.map(([x, y, l, v]) => `<circle cx="${x}" cy="${y}" r="16" fill="#0b0a14" stroke="#e8c170"/><circle cx="${x}" cy="${y}" r="3" fill="#fff4d6"/><text x="${x}" y="${y - 22}" text-anchor="middle" fill="#9a90b8" font-size="11" font-family="Cinzel">${l.toUpperCase()}</text><text x="${x}" y="${y + 34}" text-anchor="middle" fill="#e8c170" font-size="17" font-weight="700" font-family="Cinzel">${v}</text>`).join('')}</svg>`;
+}
+const C = {
+  nombre: 'C · Círculo de transmutación',
+  idea: 'Un círculo alquímico dibujado en oro sobre la noche, con las seis gemas en sus vértices; gira despacio en la portada. Ajustes con runas que se llenan, estadísticas como constelación. Las pantallas entran girando y enfocándose.',
+  puntos: ['Carga: el círculo se traza y las gemas se encienden una a una.', 'Inicio: ajustes y estadísticas en las esquinas; créditos al pie.', 'Estadísticas: constelación más tabla.', 'Transición: giro y desenfoque.'],
+  html: () => `
+  <div class="scr carga" data-s="carga">${circulo(true)}<h1>Transmuta</h1><p>Trazando el círculo…</p></div>
+  <div class="scr" data-s="inicio" style="padding-top:92px">
+    <div class="esquinas"><button class="esq" data-go="ajustes" aria-label="Ajustes">${ico('ajustes')}</button><button class="esq" data-go="estadisticas" aria-label="Estadísticas">${ico('estad')}</button></div>
+    ${circulo(false)}
+    <div class="titulo-c"><h1>Transmuta</h1><p>Récord ${fmt(ST.mejor)} de esencia</p></div>
+    <div class="botones"><button class="boton prim" data-go="partida">Continuar <small>Albedo · 2 de 3</small></button><button class="boton" data-go="partida">Nueva partida</button></div>
+    <div class="pie-c"><button>Cómo se juega</button><button data-go="creditos">Créditos</button></div>
+  </div>
+  <div class="scr" data-s="ajustes">
+    <div class="cab"><button class="volver" data-go="inicio" aria-label="Volver">${ico('atras')}</button><h2>Ajustes</h2></div>
+    <p class="seccion">SONIDO</p>
+    <div class="opc"><span>Efectos de sonido</span><button class="inter" aria-pressed="true" aria-label="Efectos de sonido">${runa()}</button></div>
+    <div class="opc" style="border:0;min-height:40px"><span>Volumen</span></div><input type="range" min="0" max="100" value="70" aria-label="Volumen de efectos">
+    <div class="opc"><span>Vibración<small>Solo en Android</small></span><button class="inter" aria-pressed="true" aria-label="Vibración">${runa()}</button></div>
+    <p class="seccion">PANTALLA</p>
+    <div class="opc"><span>Reducir animaciones<small>El círculo deja de girar</small></span><button class="inter" aria-pressed="false" aria-label="Reducir animaciones">${runa()}</button></div>
+    <div class="botones" style="margin-top:16px"><button class="boton">Repetir el tutorial</button><button class="boton peligro" data-abre>Borrar datos</button></div>
+  </div>
+  <div class="scr" data-s="estadisticas">
+    <div class="cab"><button class="volver" data-go="inicio" aria-label="Volver">${ico('atras')}</button><h2>Estadísticas</h2></div>
+    <div style="text-align:center"><p class="seccion" style="margin:0">MEJOR ESENCIA</p><b class="cifra" style="font:700 40px 'Cinzel',serif;color:#e8c170;text-shadow:0 0 18px rgba(232,193,112,.4)">${fmt(ST.mejor)}</b></div>
+    ${constelacion()}
+    <div class="lista-c">${ST.jefes.map(([n, v, t]) => `<div><span>${n.replace('La ', '').replace('El ', '')}</span><b>${v}/${t}</b></div>`).join('')}<div><span>Errores</span><b>${ST.errores}</b></div><div><span>Tiempo</span><b>${ST.tiempo}</b></div><div><span>Gema favorita</span><b>Fuego</b></div></div>
+  </div>
+  <div class="scr creditos" data-s="creditos">
+    <div class="cab"><button class="volver" data-go="inicio" aria-label="Volver">${ico('atras')}</button><h2>Créditos</h2></div>
+    <div style="transform:scale(.6);margin:-56px 0 -50px">${circulo(false)}</div>
+    <h1 style="font-size:26px;color:#e8c170">Transmuta</h1><p style="margin:2px 0 0;color:#9a90b8">Versión 1.3 · diciembre de 2026</p>
+    <dl><dt>DISEÑO Y DIRECCIÓN</dt><dd>Nacho</dd><dt>PROGRAMACIÓN</dt><dd>Hecho con Claude</dd><dt>ARTE Y SONIDO</dt><dd>SVG a mano y síntesis en el navegador</dd><dt>TIPOGRAFÍAS</dt><dd>Cinzel y Alegreya Sans (OFL)</dd></dl>
+  </div>
+  <div class="scr partida" data-s="partida"><p style="margin:0;color:#9a90b8">Así entraría en la partida</p>${miniTab()}<button class="boton" data-go="inicio" style="padding:0 22px">Volver al inicio</button></div>
+  ${confirmar('')}`,
+};
+
+/* ---------- motor de la maqueta ---------- */
+const MAQ = { a: A, b: B, c: C };
+const ETIQ = [['carga', 'Carga'], ['inicio', 'Inicio'], ['ajustes', 'Ajustes'], ['estadisticas', 'Estadísticas'], ['creditos', 'Créditos'], ['partida', 'Entrar en partida']];
+const movil = document.getElementById('movil'), pant = document.getElementById('pantalla'), ficha = document.getElementById('ficha');
+let actual = 'a', vista = 'carga', tCarga = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function pintaFicha() {
+  const m = MAQ[actual];
+  ficha.innerHTML = `<h2>${m.nombre}</h2><p class="idea">${m.idea}</p><h3>Ir a una pantalla</h3><div class="atajos">${ETIQ.map(([k, l]) => `<button class="atajo${k === vista ? ' on' : ''}" data-atajo="${k}">${l}</button>`).join('')}</div><h3>Qué fijarse</h3><ul>${m.puntos.map((p) => `<li>${p}</li>`).join('')}</ul>`;
+}
+function ir(dest, anim = true) {
+  clearTimeout(tCarga);
+  const viejo = pant.querySelector('.scr.on'), nuevo = pant.querySelector(`[data-s="${dest}"]`);
+  if (!nuevo || nuevo === viejo) return;
+  pant.querySelectorAll('.scr').forEach((s) => s.classList.remove('in', 'out'));
+  if (viejo) { viejo.classList.remove('on'); if (anim && !reduce) { viejo.classList.add('out'); setTimeout(() => viejo.classList.remove('out'), 800); } }
+  nuevo.classList.add('on'); nuevo.scrollTop = 0;
+  if (anim && !reduce) {
+    nuevo.classList.add('in');
+    const d = pant.querySelector('.destello');
+    if (d && (dest === 'partida' || viejo?.dataset.s === 'partida' || viejo?.dataset.s === 'carga')) { d.classList.remove('va'); void d.offsetWidth; d.classList.add('va'); }
+  }
+  vista = dest;
+  if (dest === 'carga') tCarga = setTimeout(() => ir('inicio'), reduce ? 600 : 3000);
+  pintaFicha();
+}
+function monta(id) {
+  actual = id;
+  movil.className = 'movil ' + id;
+  pant.innerHTML = '<div class="isla"></div>' + MAQ[id].html();
+  document.querySelectorAll('.pestana').forEach((p) => p.setAttribute('aria-selected', String(p.dataset.m === id)));
+  vista = '';
+  ir('carga', false);
+}
+document.getElementById('pestanas').addEventListener('click', (e) => { const p = e.target.closest('[data-m]'); if (p) monta(p.dataset.m); });
+ficha.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-atajo]'); if (!a) return;
+  if (a.dataset.atajo === 'carga') { monta(actual); return; }
+  ir(a.dataset.atajo);
+});
+pant.addEventListener('click', (e) => {
+  const t = e.target;
+  const go = t.closest('[data-go]'); if (go) { ir(go.dataset.go); return; }
+  const it = t.closest('.inter'); if (it) { it.setAttribute('aria-pressed', String(it.getAttribute('aria-pressed') !== 'true')); return; }
+  if (t.closest('[data-abre]')) { pant.querySelector('[data-velo]').classList.add('on'); return; }
+  if (t.closest('[data-cerrar]') || t.matches('[data-velo]')) pant.querySelector('[data-velo]').classList.remove('on');
+  if (vista === 'carga') ir('inicio');
+});
+const css = document.createElement('style');
+css.textContent = '@keyframes flotaG{50%{transform:translateY(-7px)}}';
+document.head.appendChild(css);
+monta('a');
+
+document.getElementById('copiar').addEventListener('click', async (e) => {
+  const t = 'Menú de inicio, mi elección:\n' + (document.getElementById('nota').value.trim() || `Me quedo con ${MAQ[actual].nombre}.`);
+  const out = document.getElementById('salida-txt'); out.value = t; document.getElementById('salida').classList.add('on');
+  try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copiado: pégalo en el chat'; } catch (err) { out.select(); e.target.textContent = 'Selecciona el texto y cópialo'; }
+  setTimeout(() => (e.target.textContent = 'Copiar mi elección'), 3000);
+});
+}
+</script>
+</body>
+</html>
