@@ -2,7 +2,7 @@ import { closingKinds, isComplete, type BoardMods, type BoardState, type PlaceOu
 import { peersOf, type GroupKind } from '../core/layout';
 import type { Ingredient } from '../core/types';
 import { INGREDIENT_NAMES } from '../core/types';
-import { flaskSvg, glyphSvg, ingredientSvg, INGREDIENT_GLOW, type GlyphName } from './art';
+import { flaskSvg, glyphSvg, ingredientSvg, INGREDIENT_GLOW, transmutationCircleSvg, type GlyphName } from './art';
 import { setWarmth } from './ambiente';
 import { createSparks } from './chispas';
 import { sfx, vibrate } from './sonido';
@@ -62,14 +62,9 @@ export interface BoardViewHandle {
   selected(): number | null;
 }
 
-/** Remaches y esquinas labradas del marco de cobre. */
+/** El tablero flota sobre un círculo de transmutación que gira despacio. */
 function decorateFrame(frame: HTMLElement): void {
-  const rivets: [number, number][] = [[4, 4], [50, 4], [96, 4], [4, 50], [96, 50], [4, 96], [50, 96], [96, 96]];
-  const corner = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3 31V9a6 6 0 0 1 6-6h22"/><path d="M8 26V13a5 5 0 0 1 5-5h13"/><path d="M13 13c4 0 6 2 6 6"/><circle cx="19" cy="19" r="1.6" fill="currentColor"/></svg>';
-  const corners: [string, string, number][] = [['left:2px', 'top:2px', 0], ['right:2px', 'top:2px', 90], ['right:2px', 'bottom:2px', 180], ['left:2px', 'bottom:2px', 270]];
-  frame.insertAdjacentHTML('afterbegin',
-    rivets.map(([x, y]) => `<i class="remache" aria-hidden="true" style="left:calc(${x}% - 4px);top:calc(${y}% - 4px)"></i>`).join('')
-    + corners.map(([h, v, rot]) => `<span class="esquina" style="${h};${v};transform:rotate(${rot}deg)">${corner}</span>`).join(''));
+  frame.insertAdjacentHTML('afterbegin', `<div class="circulo-fondo" aria-hidden="true"><div class="halo"></div>${transmutationCircleSvg()}</div>`);
 }
 
 export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardViewHandle {
@@ -100,7 +95,7 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
   <section class="pantalla pantalla-tablero" aria-label="Tablero">
     <header class="hud">
       <div class="nivel"><small>${escapeText(ctx.circleLabel)}</small><b>${escapeText(ctx.boardLabel)}</b></div>
-      <div class="hud-datos"><span class="estabilidad" role="img"></span><span class="oro">${glyphSvg('moneda', 2)}<b class="oro-valor"></b></span>${ctx.onMenu ? `<button type="button" class="menu-btn" data-accion="menu" aria-label="Menú">${glyphSvg('libro', 2)}</button>` : ''}</div>
+      <div class="hud-datos"><span class="estabilidad" role="img"></span><span class="oro">${glyphSvg('moneda', 2)}<b class="oro-valor"></b></span>${ctx.onMenu ? `<button type="button" class="menu-btn" data-accion="menu" aria-label="Menú">${glyphSvg('menu', 2)}</button>` : ''}</div>
     </header>
     <div class="esencia">
       <div class="esencia-fila"><span class="esencia-rotulo">Esencia</span><b class="esencia-valor">0</b><span class="esencia-obj">/ ${fmt(ctx.target)}</span><span class="racha"></span></div>

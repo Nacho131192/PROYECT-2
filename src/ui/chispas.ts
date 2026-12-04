@@ -1,4 +1,4 @@
-import { reducedMotion } from './dom';
+import { isCalm } from './ambiente';
 
 interface Spark { x: number; y: number; vx: number; vy: number; life: number; r: number; c: string }
 
@@ -43,7 +43,7 @@ export function createSparks(host: HTMLElement): Sparks {
 
   return {
     burst(x, y, color, count = 14, force = 1) {
-      if (!g || reducedMotion() || typeof requestAnimationFrame !== 'function') return;
+      if (!g || isCalm() || typeof requestAnimationFrame !== 'function') return;
       for (let k = 0; k < count; k++) {
         const a = Math.random() * Math.PI * 2, v = (1.5 + Math.random() * 3.5) * force;
         parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: 1, r: 1 + Math.random() * 2.2, c: Math.random() < 0.3 ? '#fff4d6' : color });

@@ -161,6 +161,10 @@ const GLYPHS = {
   grieta: 'M12 4h8 M13 4v8L6 24a3 3 0 0 0 3 4h14a3 3 0 0 0 3-4l-7-12V4 M14 17l3 3-2 3 2 3',
   cerrar: 'M8 8l16 16 M24 8L8 24',
   libro: 'M4 6c4-1 8-1 12 2 4-3 8-3 12-2v20c-4-1-8-1-12 2-4-3-8-3-12-2z M16 8v20',
+  menu: 'M6 9h20 M6 16h20 M6 23h20',
+  ajustes: 'M16 11.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z M16 3v4 M16 25v4 M3 16h4 M25 16h4 M6.8 6.8l2.8 2.8 M22.4 22.4l2.8 2.8 M6.8 25.2l2.8-2.8 M22.4 9.6l2.8-2.8',
+  estadisticas: 'M5 27h22 M8 27V17 M14 27V9 M20 27V13 M26 27V5',
+  atras: 'M20 6L10 16l10 10',
 } as const;
 
 export type GlyphName = keyof typeof GLYPHS;
@@ -175,4 +179,28 @@ export function flaskSvg(full: boolean): string {
     ? '<path d="M8.2 20h15.6l2.1 3.8a2.6 2.6 0 0 1-2.3 3.9H8.4a2.6 2.6 0 0 1-2.3-3.9z" fill="#ff9a45"/><path d="M9 21.5h7" stroke="#ffe0b0" stroke-width="1.4" stroke-linecap="round"/>'
     : '<path d="M14 17l3 3-2 3 2 3" fill="none" stroke="currentColor" stroke-width="1.4"/>';
   return `<svg class="frasco${full ? '' : ' vacio'}" viewBox="0 0 32 32" aria-hidden="true">${liquid}<path d="${GLYPHS.frasco}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/**
+ * Círculo de transmutación en oro (caja de 320×320, trazo en `currentColor`).
+ * Anillo con marcas, hexagrama, hexágono y círculo interior. Las capas `.gira` y
+ * `.gira-inv` las anima el CSS de cada pantalla. Con `gems`, las seis gemas van en
+ * los vértices; con `trace`, cada línea se dibuja al aparecer (pantalla de carga).
+ */
+export function transmutationCircleSvg(opts: { gems?: boolean; trace?: boolean } = {}): string {
+  const c = 160, R = 132;
+  const pts = Array.from({ length: 6 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 3; return [c + R * Math.cos(a), c + R * Math.sin(a)] as Pt; });
+  const path = (ks: number[]) => `M${ks.map((k) => `${r1(pts[k][0])} ${r1(pts[k][1])}`).join('L')}Z`;
+  const ticks = Array.from({ length: 72 }, (_, k) => {
+    const a = (k * Math.PI) / 36, r2 = k % 6 ? 153 : 147;
+    return `M${r1(c + 157 * Math.cos(a))} ${r1(c + 157 * Math.sin(a))}L${r1(c + r2 * Math.cos(a))} ${r1(c + r2 * Math.sin(a))}`;
+  }).join('');
+  const t = opts.trace ? ' class="traza" pathLength="1"' : '';
+  const gems = opts.gems
+    ? pts.map(([x, y], k) => `<g class="vertice" style="--k:${k}"><circle cx="${r1(x)}" cy="${r1(y)}" r="22" fill="#0b0a14" stroke="currentColor" stroke-width="1.3"/><svg x="${r1(x - 16)}" y="${r1(y - 16)}" width="32" height="32" viewBox="0 0 100 100" style="filter:drop-shadow(0 0 6px ${INGREDIENT_GLOW[k]})">${BODIES[k]}</svg></g>`).join('')
+    : '';
+  return `<svg viewBox="0 0 320 320" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="gira"><circle cx="160" cy="160" r="157"${t} stroke-width="1.4"/><path d="${ticks}" stroke-width="1"/><circle cx="160" cy="160" r="143"${t} stroke-width=".8" opacity=".6"/></g>
+  <g class="gira-inv"><circle cx="160" cy="160" r="${R}"${t} stroke-width="1.1"/><path d="${path([0, 1, 2, 3, 4, 5])}"${t} stroke-width=".9" opacity=".55"/><path d="${path([0, 2, 4])}"${t} stroke-width="1.2"/><path d="${path([1, 3, 5])}"${t} stroke-width="1.2"/></g>
+  <circle cx="160" cy="160" r="66"${t} stroke-width="1" opacity=".7"/><circle cx="160" cy="160" r="60"${t} stroke-width=".6" opacity=".45"/>${gems}</svg>`;
 }
