@@ -85,28 +85,38 @@ button{font:inherit;color:inherit}
 @keyframes latido{50%{transform:scale(1.07)}}
 
 /* ---------- Tablero ---------- */
-.tablero-marco{position:relative;flex-shrink:0;align-self:center;width:min(100%,max(260px,calc(100dvh - 400px)));margin-top:14px;padding:7px;border-radius:18px;background:linear-gradient(#d39459,#7a4522);box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 1px 0 #f2c08a,inset 0 -2px 0 rgba(0,0,0,.35)}
-.tablero-marco::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,230,190,.25)}
-.tablero{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));aspect-ratio:1;border-radius:12px;background:#1d120b;box-shadow:inset 0 3px 12px #000;overflow:hidden}
-.casilla{position:relative;display:grid;place-items:center;cursor:pointer;border:1px solid rgba(201,138,79,.16);outline-offset:-3px;transition:background .15s}
-.casilla.borde-d{border-right:2px solid #c98a4f}
-.casilla.borde-b{border-bottom:2px solid #c98a4f}
-.casilla>.gema{width:68%;height:68%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6))}
-.casilla.pista-fija{background:radial-gradient(circle,rgba(255,210,140,.12),rgba(255,210,140,.03) 70%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)}
-.casilla.pista-fija>.gema{width:60%;height:60%;opacity:.9}
-.casilla.guia{background:rgba(255,170,80,.075)}
-.casilla.igual{background:rgba(255,200,120,.13)}
-.casilla.sel{background:radial-gradient(circle,rgba(255,190,110,.36),rgba(255,150,60,.08) 70%);box-shadow:inset 0 0 0 2.5px #ffcf7d,inset 0 0 18px rgba(255,170,80,.35)}
-.modo-notas .casilla.sel{box-shadow:inset 0 0 0 2.5px #d8c4ff,inset 0 0 18px rgba(190,160,255,.35)}
+/* Mesa tallada: marco de cobre remachado, madera con veta y huecos con relieve */
+.tablero-marco{position:relative;flex-shrink:0;align-self:center;width:min(100%,max(260px,calc(100dvh - 400px)));margin-top:14px;padding:11px;border-radius:20px;
+  background:linear-gradient(135deg,#f2c08a,#c98a4f 30%,#7a4522 65%,#d39459);
+  box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 1px 0 #ffe0b8,inset 0 -2px 0 rgba(0,0,0,.4)}
+.tablero-marco::before{content:"";position:absolute;inset:5px;border-radius:15px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(60,25,5,.55),inset 0 0 0 2px rgba(255,225,180,.25)}
+.remache{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff1d6,#c98a4f 45%,#5a2f12);box-shadow:0 1px 1px rgba(0,0,0,.6)}
+.esquina{position:absolute;width:24px;height:24px;color:#ffe0b0;opacity:.7;pointer-events:none}
+.esquina svg{width:100%;height:100%;display:block}
+.tablero{--hueco:radial-gradient(circle at 50% 60%,#170c06 0%,#241309 70%,#2f1b0e 100%);
+  display:grid;aspect-ratio:1;gap:4px;padding:6px;border-radius:11px;
+  background-color:#3a2416;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.42' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.09  0 0 0 0 0.04  0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(170deg,#4a2e1c,#2a170d);
+  background-size:300px 300px,100% 100%;box-shadow:inset 0 4px 14px rgba(0,0,0,.75)}
+.casilla{--capa:linear-gradient(transparent,transparent);position:relative;display:grid;place-items:center;cursor:pointer;border-radius:22%;outline-offset:-2px;
+  background:var(--capa),var(--hueco);
+  box-shadow:inset 0 4px 7px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,215,170,.14),0 1px 0 rgba(255,215,170,.08);transition:background .15s}
+.casilla>.gema{width:74%;height:74%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.7))}
+.casilla.pista-fija::after{content:"";position:absolute;inset:8%;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(216,160,96,.75),0 0 0 1px rgba(60,25,5,.6)}
+.casilla.pista-fija>.gema{width:62%;height:62%}
+.casilla.guia{--capa:linear-gradient(rgba(255,170,80,.1),rgba(255,170,80,.1))}
+.casilla.igual{--capa:linear-gradient(rgba(255,200,120,.16),rgba(255,200,120,.16))}
+.casilla.sel{--capa:radial-gradient(circle,rgba(255,190,110,.36),rgba(255,150,60,.08) 70%);box-shadow:inset 0 4px 7px rgba(0,0,0,.85),inset 0 0 0 2px #ffcf7d,0 0 14px rgba(255,190,110,.55)}
+.modo-notas .casilla.sel{box-shadow:inset 0 4px 7px rgba(0,0,0,.85),inset 0 0 0 2px #d8c4ff,0 0 14px rgba(190,160,255,.5)}
 .casilla.maldita>.gema{filter:grayscale(.6) brightness(.55) drop-shadow(0 0 6px #8f6bb8)}
 .notas{position:absolute;inset:7%;display:grid;grid-template-columns:repeat(var(--n),1fr);place-items:center;gap:1px}
 .notas .gema{width:82%;height:82%;opacity:.85}
 .casilla.cae>.gema{animation:cae .5s cubic-bezier(.25,1.5,.5,1)}
 @keyframes cae{0%{transform:translateY(-28%) scale(.4);opacity:0}100%{transform:none;opacity:1}}
-.casilla.sacudida{animation:sacude .5s ease;background:rgba(255,80,60,.22)}
+.casilla.sacudida{animation:sacude .5s ease;--capa:linear-gradient(rgba(255,80,60,.25),rgba(255,80,60,.25))}
 @keyframes sacude{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 .casilla.brillo{animation:brillo .9s ease-out}
-@keyframes brillo{0%{background:rgba(255,220,150,.55);box-shadow:inset 0 0 22px rgba(255,200,120,.9)}100%{background:transparent;box-shadow:none}}
+@keyframes brillo{0%{background:radial-gradient(circle,#ffe6a8,#c97a2c 80%);box-shadow:0 0 22px rgba(255,200,120,.9)}}
 .tablero-marco.completo{animation:completo 1s ease-out}
 @keyframes completo{0%{box-shadow:0 14px 30px rgba(0,0,0,.6)}40%{box-shadow:0 0 60px rgba(255,200,110,.85),0 14px 30px rgba(0,0,0,.6)}100%{box-shadow:0 14px 30px rgba(0,0,0,.6)}}
 
@@ -116,7 +126,7 @@ button{font:inherit;color:inherit}
 @keyframes niebla{to{transform:translate(4%,-3%) scale(1.06);opacity:.8}}
 
 /* Efectos flotantes */
-.efectos{position:absolute;inset:7px;pointer-events:none;overflow:visible}
+.efectos{position:absolute;inset:17px;pointer-events:none;overflow:visible}
 .flota{position:absolute;transform:translate(-50%,-50%);font:800 20px var(--fs-titulo);color:#fff4d6;text-shadow:0 0 10px rgba(255,160,60,.9),0 2px 2px #000;animation:flota 1.2s ease-out forwards;white-space:nowrap}
 .flota.grande{font-size:28px;color:#ffe08a}
 @keyframes flota{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-170%) scale(1)}}
@@ -153,7 +163,7 @@ button{font:inherit;color:inherit}
 .hoja .acciones{display:flex;gap:10px;flex-wrap:wrap}
 .hoja .acciones .boton{flex:1}
 
-@media(max-height:700px){.pantalla-tablero .ranuras{gap:6px}.ranura{max-height:46px}.ingrediente{min-height:54px}.esencia-valor{font-size:26px}.tablero-marco{margin-top:10px}}
+@media(max-height:700px){.pantalla-tablero .ranuras{gap:6px}.ranura{max-height:46px}.ingrediente{min-height:54px}.esencia-valor{font-size:26px}.tablero-marco{margin-top:10px}.tablero{gap:3px;padding:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ---------- Transiciones de pantalla ---------- */
@@ -239,7 +249,7 @@ button{font:inherit;color:inherit}
 .oferta .carta{aspect-ratio:auto;flex:1;min-height:210px}
 .estadisticas dd{font:800 22px/1.2 var(--fs-texto)}
 .casilla.borrada{animation:borrada .9s ease-out}
-@keyframes borrada{0%{background:rgba(160,120,220,.6);box-shadow:inset 0 0 24px rgba(200,170,255,.9)}100%{background:transparent;box-shadow:none}}
+@keyframes borrada{0%{background:radial-gradient(circle,rgba(200,170,255,.8),rgba(120,90,180,.6) 80%);box-shadow:0 0 18px rgba(200,170,255,.8)}}
 .casilla.disipa>.gema{animation:disipa .9s ease-out}
 @keyframes disipa{0%{opacity:0;filter:blur(6px)}100%{opacity:.9;filter:none}}
 .nota-jefe{padding:7px 12px;border-radius:12px;background:rgba(143,107,184,.14);box-shadow:inset 0 0 0 1px rgba(143,107,184,.35);margin:0 0 4px}

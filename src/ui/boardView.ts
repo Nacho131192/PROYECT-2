@@ -59,6 +59,16 @@ export interface BoardViewHandle {
   selected(): number | null;
 }
 
+/** Remaches y esquinas labradas del marco de cobre. */
+function decorateFrame(frame: HTMLElement): void {
+  const rivets: [number, number][] = [[4, 4], [50, 4], [96, 4], [4, 50], [96, 50], [4, 96], [50, 96], [96, 96]];
+  const corner = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3 31V9a6 6 0 0 1 6-6h22"/><path d="M8 26V13a5 5 0 0 1 5-5h13"/><path d="M13 13c4 0 6 2 6 6"/><circle cx="19" cy="19" r="1.6" fill="currentColor"/></svg>';
+  const corners: [string, string, number][] = [['left:2px', 'top:2px', 0], ['right:2px', 'top:2px', 90], ['right:2px', 'bottom:2px', 180], ['left:2px', 'bottom:2px', 270]];
+  frame.insertAdjacentHTML('afterbegin',
+    rivets.map(([x, y]) => `<i class="remache" aria-hidden="true" style="left:calc(${x}% - 4px);top:calc(${y}% - 4px)"></i>`).join('')
+    + corners.map(([h, v, rot]) => `<span class="esquina" style="${h};${v};transform:rotate(${rot}deg)">${corner}</span>`).join(''));
+}
+
 export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardViewHandle {
   const s0 = ctx.board();
   const n = s0.puzzle.layout.size;
@@ -115,6 +125,14 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
   const stabEl = q<HTMLElement>('.estabilidad');
   const goldEl = q<HTMLElement>('.oro-valor');
 
+  // Mesa: las regiones se separan con una franja de madera (pista extra en la rejilla).
+  const SEP = 'var(--sep,5px)';
+  const tracks = (size: number, step: number) =>
+    Array.from({ length: size / step }, () => `repeat(${step},minmax(0,1fr))`).join(` ${SEP} `);
+  grid.style.gridTemplateColumns = tracks(n, regionCols);
+  grid.style.gridTemplateRows = tracks(n, regionRows);
+  decorateFrame(q<HTMLElement>('.tablero-marco'));
+
   // Casillas
   const cells: HTMLElement[] = [];
   for (let i = 0; i < n * n; i++) {
@@ -126,6 +144,8 @@ export function mountBoardView(root: HTMLElement, ctx: BoardViewContext): BoardV
     if ((c + 1) % regionCols === 0 && c < n - 1) el.classList.add('borde-d');
     if ((r + 1) % regionRows === 0 && r < n - 1) el.classList.add('borde-b');
     el.dataset.i = String(i);
+    el.style.gridColumn = String(c + 1 + Math.floor(c / regionCols));
+    el.style.gridRow = String(r + 1 + Math.floor(r / regionRows));
     grid.appendChild(el);
     cells.push(el);
   }
