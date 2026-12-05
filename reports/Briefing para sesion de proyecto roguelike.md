@@ -96,7 +96,7 @@ Figuras en `figuras/`:
 | j_survivors_hud.svg | HUD survivors-like con elección al subir de nivel |
 | k_ventas.svg | Barras de ventas (solo cifras OFICIAL o ESTIMADO) |
 
-Notas de investigación en bruto (más detalle que el informe, con las URL): `research_notes/Estudio de mercado roguelike/`, con `mercado_y_ventas.md`, `mercado_huecos_y_plataformas.md` y `diseno_y_mecanicas.md`.
+Notas de investigación en bruto (más detalle que el informe, con las URL): `research_notes/Estudio de mercado roguelike/` (en el zip: `notas_investigacion/`), con `mercado_y_ventas.md`, `mercado_huecos_y_plataformas.md` y `diseno_y_mecanicas.md`.
 
 ---
 
